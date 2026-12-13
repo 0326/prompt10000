@@ -1,0 +1,21 @@
+{
+  "name": "qiantu-wanciwang",
+  "version": "0.1.0",
+  "skills": "./skills/",
+  "description": "控制变量画风图鉴、多模型提示词编译器与个人提示词词库。",
+  "author": {
+    "name": "TRAE"
+  },
+  "i18n": {
+    "display_name": {
+      "en": "Prompt Atlas",
+      "zh-cn": "千图万词王",
+      "ja": "千図万詞王"
+    },
+    "description": {
+      "en": "A prompt atlas for AI image styles with a cross-model prompt compiler and saved recipes.",
+      "zh-cn": "面向 AI 生图的画风图鉴、跨模型提示词编译器与我的词库。",
+      "ja": "AI 画像向けの画風図鑑とモデル横断プロンプトコンパイラ。"
+    }
+  }
+}

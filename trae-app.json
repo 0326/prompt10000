@@ -1,0 +1,14 @@
+{
+  "app_id": "app_adf46501-e397-421f-a18c-8e558f5eea39",
+  "channel": "local",
+  "package_path": "./package",
+  "display": {
+    "name": "千图万词王",
+    "summary": "Seedream 5.0 同主体画风图鉴与提示词编译器",
+    "description": "5 大视觉媒介、50 个画风小类，支持同主体对比、5.0/5.5 安全编译与我的词库。",
+    "tags": []
+  },
+  "entry": {
+    "has_global_ui": true
+  }
+}

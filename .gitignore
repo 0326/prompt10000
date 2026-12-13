@@ -1,0 +1,14 @@
+node_modules
+dist
+plugin
+.cache
+.trae-app-data
+.trae
+.DS_Store
+*.local
+
+# 构建与部署产物（含历史版本快照、临时生成图）
+/outputs/
+
+# 根目录临时生成的图片（非项目资源）
+/*.jpg

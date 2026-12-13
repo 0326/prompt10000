@@ -1,0 +1,47 @@
+{
+  "name": "qiantu-wanciwang",
+  "license": "Apache-2.0",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "styles": "node scripts/image-ratios.mjs && tailwindcss -i styles/tailwind.css -o .cache/app.css --minify && node scripts/inline-css.mjs",
+    "lint": "eslint . --ext .js,.mjs,.cjs,.ts,.tsx,.mts,.cts --max-warnings 0",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "check": "npm run lint && npm run typecheck && npm test && trae-app check --project-dir .",
+    "build": "npm run styles && npm run lint && npm run typecheck && npm test && trae-app build",
+    "start": "node dist/server.mjs"
+  },
+  "dependencies": {
+    "@byted-trae/trae-app-kit": "0.1.0",
+    "@modelcontextprotocol/ext-apps": "2.0.3",
+    "@modelcontextprotocol/node": "2.1.2",
+    "@modelcontextprotocol/server": "2.4.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-router-dom": "6.28.0",
+    "zod": "4.2.0"
+  },
+  "devDependencies": {
+    "@byted-trae/trae-app-tools": "0.1.1",
+    "@types/node": "20.19.43",
+    "@types/react": "18.3.12",
+    "@types/react-dom": "18.3.7",
+    "@typescript-eslint/parser": "7.18.0",
+    "autoprefixer": "10.4.20",
+    "eslint": "8.57.1",
+    "postcss": "8.4.49",
+    "tailwindcss": "3.4.15",
+    "typescript": "7.0.2",
+    "vitest": "^3.2.7"
+  },
+  "overrides": {
+    "@typescript-eslint/parser": {
+      "typescript": "5.9.3"
+    }
+  }
+}
