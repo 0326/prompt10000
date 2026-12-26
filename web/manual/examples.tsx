@@ -119,24 +119,24 @@ export function ExamplesChapter() {
       </div>
       <Section title="同一份创作需求">
         <p className={BODY_TEXT}>{example.brief}</p>
-        <dl className="grid gap-3 rounded-md border border-light-outline-variant bg-light-surface-container-low/60 px-4 py-3 text-[14px] leading-6 sm:grid-cols-2">
+        <dl className="grid gap-3 rounded-md border border-light-outline-variant bg-light-surface-container-low/60 px-4 py-3 type-label leading-6 sm:grid-cols-2">
           <div>
-            <dt className="text-[12px] text-light-on-surface-variant">画风</dt>
+            <dt className="type-caption text-light-on-surface-variant">画风</dt>
             <dd>{style.subCategory}</dd>
           </div>
           <div>
-            <dt className="text-[12px] text-light-on-surface-variant">主体与画幅</dt>
+            <dt className="type-caption text-light-on-surface-variant">主体与画幅</dt>
             <dd>SEED娘 · {example.aspectRatio}</dd>
           </div>
           {shared.typography && (
             <div className="sm:col-span-2">
-              <dt className="text-[12px] text-light-on-surface-variant">画面文案</dt>
+              <dt className="type-caption text-light-on-surface-variant">画面文案</dt>
               <dd className="whitespace-pre-wrap">{shared.typography}</dd>
             </div>
           )}
           {isEditing && (
             <div className="sm:col-span-2">
-              <dt className="text-[12px] text-light-on-surface-variant">图 1</dt>
+              <dt className="type-caption text-light-on-surface-variant">图 1</dt>
               <dd>出图时上传待编辑原图，作为角色、姿势和构图依据。</dd>
             </div>
           )}
@@ -149,7 +149,7 @@ export function ExamplesChapter() {
           <CopyBlock label={`${gptName} 提示词`} text={gpt.full} settings={formatSettings(gpt.recommendedSettings)} />
         </div>
         {seedream.warnings.some((warning) => warning.code === 'over-300-chars') && (
-          <p className="text-[13px] leading-6 text-light-on-surface-variant">
+          <p className="type-label leading-6 text-light-on-surface-variant">
             左栏触发 Seedream 的字数建议。可先删掉不影响成品的描述，再核对角色锚点和画面原文。
           </p>
         )}

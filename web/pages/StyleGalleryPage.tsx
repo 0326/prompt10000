@@ -8,11 +8,14 @@ import {
   DEFAULT_SUBJECT_PRESET_ID,
   getEnabledSubjectPreset,
   isSubjectPresetEnabled,
+  resolveStyleSubjectId,
   sortStyleItems,
+  SUBJECT_FILTER_ALL,
   SUBJECT_PRESETS,
   withSubjectPreviewImage,
   withModelPreviewImage,
 } from "../../shared/catalog.js";
+import type { SubjectFilterId } from "../../shared/catalog.js";
 import type { RecipeInput } from "../../shared/schema.js";
 import { useContent } from "../content.js";
 import type {
@@ -86,9 +89,8 @@ export function StyleGalleryPage({
   >("all");
   const [selectedSubCategory, setSelectedSubCategory] = useState("all");
   const [sortMode, setSortMode] = useState<StyleSortMode>("time");
-  const [selectedSubjectId, setSelectedSubjectId] = useState<SubjectPresetId>(
-    DEFAULT_SUBJECT_PRESET_ID,
-  );
+  const [subjectFilter, setSubjectFilter] =
+    useState<SubjectFilterId>(SUBJECT_FILTER_ALL);
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [compareMode, setCompareMode] = useState<StyleCompareMode | null>(null);
   const [sendState, setSendState] = useState<{
@@ -184,15 +186,27 @@ export function StyleGalleryPage({
     setSelectedSubCategory("all");
   }
 
-  const selectedSubject =
-    getEnabledSubjectPreset(selectedSubjectId) ??
-    getEnabledSubjectPreset(DEFAULT_SUBJECT_PRESET_ID)!;
-  const subjectOptions = SUBJECT_PRESETS.filter((item) =>
-    isSubjectPresetEnabled(item.id),
-  );
+  const imageModel = target.model === "seedream" ? undefined : target.model;
+  const subjectOptions: { id: SubjectFilterId; label: string }[] = [
+    { id: SUBJECT_FILTER_ALL, label: "全部" },
+    ...SUBJECT_PRESETS.filter((item) => isSubjectPresetEnabled(item.id)).map((item) => ({
+      id: item.id as SubjectFilterId,
+      label: item.id === "seed" ? "SEED娘" : "TRAE宝",
+    })),
+  ];
 
-  function handleSubjectSelect(subjectId: SubjectPresetId) {
-    setSelectedSubjectId(subjectId);
+  function subjectFor(item: StyleItem): SubjectPresetId {
+    return resolveStyleSubjectId(item, imageModel, subjectFilter);
+  }
+
+  function previewFor(item: StyleItem, subjectId: SubjectPresetId): StyleItem {
+    return imageModel
+      ? withModelPreviewImage(item, imageModel, subjectId)
+      : withSubjectPreviewImage(item, subjectId);
+  }
+
+  function handleSubjectSelect(subjectId: SubjectFilterId) {
+    setSubjectFilter(subjectId);
     trackAnalytics({
       eventName: "subject_select",
       path: "/",
@@ -201,35 +215,38 @@ export function StyleGalleryPage({
     });
   }
 
-  function cardActionKey(item: StyleItem) {
-    return `${item.id}/${selectedSubject.id}/${target.model}/${selection.version.id}`;
+  function cardActionKey(item: StyleItem, subjectId: SubjectPresetId) {
+    return `${item.id}/${subjectId}/${target.model}/${selection.version.id}`;
   }
 
-  function defaultPromptInput(item: StyleItem): CompilePromptInput {
+  function promptInputFor(item: StyleItem, subjectId: SubjectPresetId): CompilePromptInput {
+    const preset =
+      getEnabledSubjectPreset(subjectId) ??
+      getEnabledSubjectPreset(DEFAULT_SUBJECT_PRESET_ID)!;
     return {
       style: item,
       mode: "poster",
       ...target,
-      subjectPresetId: selectedSubject.id,
-      subject: selectedSubject.prompt,
+      subjectPresetId: preset.id,
+      subject: preset.prompt,
       typography: item.defaultTypo,
       aspectRatio: item.defaultAspectRatio,
     };
   }
 
-  async function handleCopy(item: StyleItem) {
+  async function handleCopy(item: StyleItem, subjectId: SubjectPresetId) {
     if (sendState?.status === "sending") return;
-    const key = cardActionKey(item);
+    const key = cardActionKey(item, subjectId);
     setSendState({ key, status: "sending" });
     let status: CopyGenerationResult;
     if (target.model === "seedream") {
       status = await onCopyToTrae({
         styleId: item.id,
-        subjectPresetId: selectedSubject.id,
+        subjectPresetId: subjectId,
         seedreamVersion: target.seedreamVersion,
       });
     } else {
-      const { full } = compilePrompt(defaultPromptInput(item));
+      const { full } = compilePrompt(promptInputFor(item, subjectId));
       status = (await copyText(full)) ? "copied" : "failed";
       if (status === "failed") promptManualCopy(full);
     }
@@ -238,7 +255,7 @@ export function StyleGalleryPage({
       path: "/",
       styleId: item.id,
       model: target.model,
-      subjectPresetId: selectedSubject.id,
+      subjectPresetId: subjectId,
       source: "gallery",
       result: status,
     });
@@ -249,12 +266,12 @@ export function StyleGalleryPage({
     }, 2200);
   }
 
-  async function handleSave(item: StyleItem) {
+  async function handleSave(item: StyleItem, subjectId: SubjectPresetId) {
     if (isStyleSaved(item.id, target) || saveState?.status === "saving") return;
-    const key = cardActionKey(item);
+    const key = cardActionKey(item, subjectId);
     setSaveState({ key, status: "saving" });
     try {
-      const input = defaultPromptInput(item);
+      const input = promptInputFor(item, subjectId);
       await onSaveRecipe(createRecipeInput(input, compilePrompt(input)));
       setSaveState(null);
     } catch {
@@ -298,7 +315,7 @@ export function StyleGalleryPage({
           <div className="min-w-0">
             <div className="mb-2 flex flex-wrap items-center gap-2">
               <ModelSwitcher selection={selection} tone="banner" />
-              <span className="font-mono text-[10px] tracking-wide text-[color:var(--banner-muted)]">
+              <span className="font-mono type-caption tracking-wide text-[color:var(--banner-muted)]">
                 专属优化审美配方
               </span>
             </div>
@@ -308,7 +325,7 @@ export function StyleGalleryPage({
             />
           </div>
           <div className="shrink-0">
-            <p className="mb-1 font-label text-[11px] tracking-wide text-[color:var(--banner-muted)]">
+            <p className="mb-1 font-label type-caption tracking-wide text-[color:var(--banner-muted)]">
               选择主体
             </p>
             <div
@@ -316,19 +333,19 @@ export function StyleGalleryPage({
               aria-label="选择主体"
               className="inline-flex rounded-md border border-[color:var(--banner-border)] bg-white/60 p-1"
             >
-              {subjectOptions.map((preset) => (
+              {subjectOptions.map((option) => (
                 <button
-                  key={preset.id}
+                  key={option.id}
                   type="button"
-                  aria-pressed={selectedSubject.id === preset.id}
-                  onClick={() => handleSubjectSelect(preset.id)}
-                  className={`rounded px-3 py-1.5 font-label text-label-sm transition-colors duration-state-change ${
-                    selectedSubject.id === preset.id
+                  aria-pressed={subjectFilter === option.id}
+                  onClick={() => handleSubjectSelect(option.id)}
+                  className={`rounded px-3 py-1.5 font-label type-label transition-colors duration-state-change ${
+                    subjectFilter === option.id
                       ? "bg-[var(--banner-accent)] text-white"
                       : "text-[color:var(--banner-muted)] hover:bg-white/80"
                   }`}
                 >
-                  {preset.id === "seed" ? "SEED娘" : "TRAE宝"}
+                  {option.label}
                 </button>
               ))}
             </div>
@@ -497,7 +514,7 @@ export function StyleGalleryPage({
 
       {filteredStyles.length === 0 ? (
         <div className="rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-xl text-center flex flex-col items-center gap-gutter-sm">
-          <Icon className="text-[36px] text-light-outline" name="search_off" />
+          <Icon className="text-[30px] text-light-outline" name="search_off" />
           <p className="font-title text-title-md text-light-on-surface">
             未找到匹配的画风或提示词模板
           </p>
@@ -519,9 +536,10 @@ export function StyleGalleryPage({
         >
           {filteredStyles.map((item) => {
             const displayTitle = item.title;
+            const cardSubjectId = subjectFor(item);
             const isCompared = compareIds.includes(item.id);
             const isSaved = isStyleSaved(item.id, target);
-            const actionKey = cardActionKey(item);
+            const actionKey = cardActionKey(item, cardSubjectId);
             const itemSaveState =
               saveState?.key === actionKey ? saveState.status : null;
             const saveLabel = isSaved
@@ -542,13 +560,13 @@ export function StyleGalleryPage({
               copyActionLabel = usesTrae ? "已复制，去 TRAE 粘贴" : "已复制";
             if (itemSendState === "failed")
               copyActionLabel = "复制失败，请重试";
-            const statusText =
-              item.assetStatus === "seedream-verified"
-                ? "Seedream 5.0"
-                : "待实测";
             const ratioShort = item.defaultAspectRatio.split(" ")[0];
+            const categoryLabel =
+              CATEGORY_SHORT_LABELS[item.category] ??
+              categories.find((category) => category.id === item.category)?.label ??
+              item.category;
 
-            const studioPath = `/studio/${item.id}?subject=${selectedSubject.id}`;
+            const studioPath = `/studio/${item.id}?subject=${cardSubjectId}`;
 
             return (
               <article key={item.id} className="group flex flex-col">
@@ -567,105 +585,92 @@ export function StyleGalleryPage({
                     className="block h-full w-full"
                   >
                     <StylePreview
-                      key={`${selectedSubject.id}-${selection.family.model}`}
-                      style={
-                        selection.family.model === "seedream"
-                          ? withSubjectPreviewImage(item, selectedSubject.id)
-                          : withModelPreviewImage(item, selection.family.model, selectedSubject.id)
-                      }
+                      key={`${cardSubjectId}-${selection.family.model}`}
+                      style={previewFor(item, cardSubjectId)}
                       variant="gallery"
                     />
                   </Link>
 
-                  {/* Top-left composite glass pill */}
+                  {/* 常驻信息：分类 · 小类 · 比例 */}
                   <div className="pointer-events-none absolute left-2.5 top-2.5 z-10 flex h-6 max-w-[calc(100%-5.25rem)] items-center">
-                    <span className="inline-flex h-6 max-w-full items-center gap-1.5 rounded-sm bg-ink-black/55 px-2 py-0 text-[11px] leading-none text-white/95 backdrop-blur-md">
-                      <span className="shrink-0">
-                        {CATEGORY_SHORT_LABELS[item.category] ??
-                          categories.find(
-                            (category) => category.id === item.category,
-                          )?.label ??
-                          item.category}
-                      </span>
+                    <span className="inline-flex h-6 max-w-full items-center gap-1.5 rounded-sm bg-ink-black/55 px-2 py-0 type-caption leading-none text-white/95 backdrop-blur-md">
+                      <span className="shrink-0">{categoryLabel}</span>
                       <span
                         className="h-2.5 w-px shrink-0 bg-white/30"
                         aria-hidden="true"
                       />
                       <span className="truncate">{item.subCategory}</span>
-                      {sortMode === "favorites" && (
-                        <>
-                          <span
-                            className="h-2.5 w-px shrink-0 bg-white/30"
-                            aria-hidden="true"
-                          />
-                          <span className="shrink-0 tabular-nums">
-                            {item.favoriteCount} 收藏
-                          </span>
-                        </>
-                      )}
+                      <span
+                        className="h-2.5 w-px shrink-0 bg-white/30"
+                        aria-hidden="true"
+                      />
+                      <span className="shrink-0 font-mono tabular-nums text-white/80">
+                        {sortMode === "favorites" ? `${item.favoriteCount} 收藏` : ratioShort}
+                      </span>
                     </span>
                   </div>
 
-                  {/* Top-right compare toggle */}
+                  {/* 常驻主操作：收藏 */}
                   <button
                     type="button"
-                    aria-pressed={isCompared}
-                    aria-label={
-                      isCompared
-                        ? `取消对比 ${item.subCategory}`
-                        : `加入对比 ${item.subCategory}`
-                    }
-                    title={isCompared ? "取消对比" : "加入对比"}
-                    onClick={() => handleToggleCompare(item)}
-                    className={`absolute right-2.5 top-2.5 z-20 inline-flex h-6 items-center gap-1 rounded-sm px-2 py-0 font-label text-[11px] leading-none transition-all duration-state-change ${
-                      isCompared
-                        ? "bg-light-primary text-light-on-primary shadow-sm opacity-100"
-                        : compareIds.length > 0
-                          ? "bg-ink-black/55 text-white/95 backdrop-blur-md opacity-100 hover:bg-light-primary"
-                          : "bg-ink-black/55 text-white/95 backdrop-blur-md opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-light-primary"
+                    aria-label={`${saveLabel}：${item.subCategory}`}
+                    aria-pressed={isSaved}
+                    title={saveLabel}
+                    disabled={isSaved || itemSaveState === "saving"}
+                    onClick={() => {
+                      void handleSave(item, cardSubjectId);
+                    }}
+                    className={`absolute right-2.5 top-2.5 z-20 inline-flex h-6 w-6 items-center justify-center rounded-sm border backdrop-blur-md transition-colors disabled:cursor-default ${
+                      isSaved
+                        ? "border-light-primary bg-light-primary text-light-on-primary"
+                        : itemSaveState === "failed"
+                          ? "border-red-300 bg-ink-black/60 text-red-200"
+                          : "border-white/20 bg-ink-black/55 text-white/95 hover:border-light-primary hover:bg-light-primary"
                     }`}
                   >
                     <Icon
-                      className="text-[12px]"
-                      name={isCompared ? "check" : "add"}
+                      className="text-[14px]"
+                      name={isSaved ? "bookmark_filled" : "bookmark"}
                     />
-                    <span>{isCompared ? "已选" : "对比"}</span>
                   </button>
 
-                  {/* Bottom default meta bar */}
+                  {/* 悬停操作：对比（次）+ 复制（主） */}
                   <div
-                    className={`pointer-events-none absolute inset-x-0 bottom-0 z-10 flex items-center justify-between gap-2 bg-gradient-to-t from-ink-black/60 via-ink-black/25 to-transparent px-2.5 pb-2.5 pt-8 transition-opacity duration-200 group-hover:opacity-0 group-focus-within:opacity-0 ${usesTrae ? "" : "[@media(hover:none)]:opacity-0"}`}
+                    className={`pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-center gap-1.5 bg-gradient-to-t from-ink-black/70 via-ink-black/30 to-transparent p-2.5 pt-8 opacity-0 transition-opacity duration-200 group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100 ${usesTrae ? "" : "[@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100"}`}
                   >
-                    <div className="flex min-w-0 items-center gap-1.5">
-                      <span className="truncate text-[11px] text-white/90">
-                        {statusText}
-                      </span>
-                    </div>
-                    <span className="shrink-0 font-mono text-[11px] text-white/80">
-                      {ratioShort}
-                    </span>
-                  </div>
-
-                  {/* Bottom hover action bar */}
-                  <div
-                    className={`pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-center bg-gradient-to-t from-ink-black/70 via-ink-black/30 to-transparent p-2.5 pt-8 opacity-0 transition-opacity duration-200 group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100 ${usesTrae ? "" : "[@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100"}`}
-                  >
+                    <button
+                      type="button"
+                      aria-pressed={isCompared}
+                      aria-label={
+                        isCompared
+                          ? `取消对比 ${item.subCategory}`
+                          : `加入对比 ${item.subCategory}`
+                      }
+                      title={isCompared ? "取消对比" : "加入对比"}
+                      onClick={() => handleToggleCompare(item)}
+                      className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-sm border backdrop-blur-md transition-colors ${
+                        isCompared
+                          ? "border-light-primary bg-light-primary text-light-on-primary"
+                          : "border-white/20 bg-ink-black/60 text-white hover:border-light-primary hover:bg-light-primary"
+                      }`}
+                    >
+                      <Icon
+                        className="text-[14px]"
+                        name={isCompared ? "check" : "add"}
+                      />
+                    </button>
                     <button
                       type="button"
                       aria-label={`${copyActionLabel}：${item.subCategory}`}
                       title={copyActionLabel}
                       disabled={sendState?.status === "sending"}
                       onClick={() => {
-                        void handleCopy(item);
+                        void handleCopy(item, cardSubjectId);
                       }}
-                      className={`inline-flex h-8 min-w-0 flex-1 items-center justify-center rounded-sm border border-white/20 bg-ink-black/60 font-label text-white backdrop-blur-md transition-colors hover:border-light-primary hover:bg-light-primary disabled:opacity-60 ${usesTrae ? "gap-1.5 px-3 text-[12px]" : "gap-1 px-1.5 text-[11px] sm:gap-1.5 sm:px-3 sm:text-[12px]"}`}
+                      className="inline-flex h-8 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-sm border border-white/20 bg-ink-black/60 px-3 font-label type-label text-white backdrop-blur-md transition-colors hover:border-light-primary hover:bg-light-primary disabled:opacity-60"
                     >
                       <Icon
-                        className={
-                          usesTrae
-                            ? "text-[14px]"
-                            : "shrink-0 text-[13px] max-[360px]:hidden"
-                        }
+                        className="shrink-0 text-[14px]"
                         name={
                           itemSendState === "copied"
                             ? "check"
@@ -674,33 +679,7 @@ export function StyleGalleryPage({
                               : "content_copy"
                         }
                       />
-                      <span className="truncate">
-                        {itemSendState === "sending"
-                          ? "正在复制…"
-                          : copyActionLabel}
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      aria-label={`${saveLabel}：${item.subCategory}`}
-                      aria-pressed={isSaved}
-                      title={saveLabel}
-                      disabled={isSaved || itemSaveState === "saving"}
-                      onClick={() => {
-                        void handleSave(item);
-                      }}
-                      className={`inline-flex h-8 shrink-0 items-center justify-center rounded-sm border backdrop-blur-md transition-colors disabled:cursor-default ${usesTrae ? "ml-2 w-9" : "ml-1.5 w-8 sm:ml-2 sm:w-9"} ${
-                        isSaved
-                          ? "border-light-primary bg-light-primary text-light-on-primary opacity-100"
-                          : itemSaveState === "failed"
-                            ? "border-red-300 bg-ink-black/60 text-red-200"
-                            : "border-white/20 bg-ink-black/60 text-white hover:border-light-primary hover:bg-light-primary disabled:opacity-60"
-                      }`}
-                    >
-                      <Icon
-                        className="text-[16px]"
-                        name={isSaved ? "bookmark_filled" : "bookmark"}
-                      />
+                      <span className="truncate">{copyActionLabel}</span>
                     </button>
                   </div>
                 </div>
@@ -711,7 +690,7 @@ export function StyleGalleryPage({
                     state={{ from: "/" }}
                     onClick={handleOpenStudio}
                     title={displayTitle}
-                    className="block min-w-0 truncate font-body text-[14px] font-medium leading-[20px] text-light-on-surface hover:text-light-primary transition-colors duration-state-change"
+                    className="block min-w-0 truncate font-body type-label font-medium text-light-on-surface transition-colors duration-state-change hover:text-light-primary"
                   >
                     {displayTitle}
                   </Link>
@@ -742,7 +721,7 @@ export function StyleGalleryPage({
               onClick={() => setCompareIds([])}
               className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-primary"
             >
-              <Icon className="text-[15px]" name="close" />
+              <Icon className="text-[16px]" name="close" />
             </button>
           </div>
 
@@ -756,7 +735,7 @@ export function StyleGalleryPage({
                     className="flex aspect-[4/3] flex-col items-center justify-center gap-1 rounded-md border border-dashed border-light-outline-variant bg-light-surface-container-low text-light-on-surface-variant"
                   >
                     <Icon className="text-[18px]" name="add" />
-                    <span className="font-body text-[11px]">
+                    <span className="font-body type-caption">
                       选择画风 {index + 1}
                     </span>
                   </div>
@@ -769,15 +748,11 @@ export function StyleGalleryPage({
                   className="relative aspect-[4/3] overflow-hidden rounded-md border border-light-primary bg-light-surface-container-low"
                 >
                   <StylePreview
-                    key={`${selectedSubject.id}-${selection.family.model}-${style.id}`}
-                    style={
-                      selection.family.model === "seedream"
-                        ? withSubjectPreviewImage(style, selectedSubject.id)
-                        : withModelPreviewImage(style, selection.family.model, selectedSubject.id)
-                    }
+                    key={`${subjectFor(style)}-${selection.family.model}-${style.id}`}
+                    style={previewFor(style, subjectFor(style))}
                     variant="gallery"
                   />
-                  <span className="pointer-events-none absolute inset-x-0 bottom-0 truncate bg-ink-black/65 px-2 py-1 text-[11px] text-white">
+                  <span className="pointer-events-none absolute inset-x-0 bottom-0 truncate bg-ink-black/65 px-2 py-1 type-caption text-white">
                     {index === 0 ? "A" : "B"} · {style.subCategory}
                   </span>
                   <button
@@ -804,7 +779,7 @@ export function StyleGalleryPage({
                 styleId: compareStyles[0]?.id,
                 relatedStyleId: compareStyles[1]?.id,
                 model: target.model,
-                subjectPresetId: selectedSubject.id,
+                subjectPresetId: subjectFor(compareStyles[0]!),
                 source: "gallery",
               });
               setCompareMode("side-by-side");
@@ -822,12 +797,8 @@ export function StyleGalleryPage({
       {compareMode && compareStyles.length === 2 && (
         <StyleCompareModal
           styles={[
-            selection.family.model === "seedream"
-              ? withSubjectPreviewImage(compareStyles[0], selectedSubject.id)
-              : withModelPreviewImage(compareStyles[0], selection.family.model, selectedSubject.id),
-            selection.family.model === "seedream"
-              ? withSubjectPreviewImage(compareStyles[1], selectedSubject.id)
-              : withModelPreviewImage(compareStyles[1], selection.family.model, selectedSubject.id),
+            previewFor(compareStyles[0]!, subjectFor(compareStyles[0]!)),
+            previewFor(compareStyles[1]!, subjectFor(compareStyles[1]!)),
           ]}
           previewMode="ip"
           initialMode={compareMode}

@@ -2,6 +2,47 @@
 @tailwind components;
 @tailwind utilities;
 
+/* 全站字号只有 5 级：caption 12 / label 14 / body 16 / title 22 / display 30 */
+@layer components {
+  .type-caption {
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: 0.1px;
+  }
+
+  .type-label {
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .type-body {
+    font-size: 16px;
+    line-height: 24px;
+  }
+
+  .type-title {
+    font-size: 22px;
+    line-height: 30px;
+    letter-spacing: -0.2px;
+  }
+
+  .type-display {
+    font-size: 30px;
+    line-height: 38px;
+    letter-spacing: -0.4px;
+  }
+}
+
+@keyframes brand-loading-turn {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.brand-loading-mark {
+  animation: brand-loading-turn 2.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  transform-origin: center;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { ANCHOR_SUBJECT, ASPECT_RATIO_OPTIONS, getEnabledSubjectPreset } from '../../shared/catalog.js';
+import { ANCHOR_SUBJECT, ASPECT_RATIO_OPTIONS, getEnabledSubjectPreset, staticModelPreviewImage } from '../../shared/catalog.js';
 import { imageModelSettingsSchema, siteContentSchema } from '../../shared/schema.js';
 import type { CategoryOption, ModelKey, SiteContent, StyleItem, SubjectPresetId } from '../../shared/types.js';
 import { useContent, type StyleImageKind } from '../content.js';
@@ -519,7 +519,12 @@ export function AdminPage({ onReadAnalytics }: { onReadAnalytics: (days: number)
                     </div>
                     {(['gpt', 'nano'] as const).map((model) => {
                       const kind = `ip:${model}:${modelImageSubject}` as StyleImageKind;
-                      const image = persistedStyle?.modelImages?.[model]?.[modelImageSubject];
+                      const uploaded = persistedStyle?.modelImages?.[model]?.[modelImageSubject];
+                      const image =
+                        uploaded ??
+                        (persistedStyle
+                          ? staticModelPreviewImage(persistedStyle.id, model, modelImageSubject)
+                          : null);
                       const subjectLabel = getEnabledSubjectPreset(modelImageSubject)?.name ?? modelImageSubject;
                       const busy = imageBusy === `${selectedStyle.id}:${kind}`;
                       return (
@@ -534,7 +539,7 @@ export function AdminPage({ onReadAnalytics }: { onReadAnalytics: (days: number)
                           <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                             <span className="font-label text-label-sm text-light-on-surface">{IMAGE_MODELS[model].label} · {subjectLabel} 样图</span>
                             <div className="flex items-center gap-2">
-                              {image && <button type="button" disabled={busy} onClick={() => void handleDeleteImage(kind)} className="rounded border border-light-outline-variant px-3 py-1.5 font-label text-label-sm text-light-on-surface-variant hover:text-light-error disabled:opacity-50">移除</button>}
+                              {uploaded && <button type="button" disabled={busy} onClick={() => void handleDeleteImage(kind)} className="rounded border border-light-outline-variant px-3 py-1.5 font-label text-label-sm text-light-on-surface-variant hover:text-light-error disabled:opacity-50">移除</button>}
                               <ImageUploadButton
                                 disabled={!persistedStyle}
                                 busy={busy}

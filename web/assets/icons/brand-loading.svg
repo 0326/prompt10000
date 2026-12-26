@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="16 16 224 224" width="224" height="224">
+<defs>
+    
+    
+    
+    <linearGradient id="gMint" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#5CEAB2" /><stop offset="100%" stop-color="#14C098" /></linearGradient>
+    <linearGradient id="gCyan" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#28E7E1" /><stop offset="100%" stop-color="#08B3C7" /></linearGradient>
+    <linearGradient id="gBlue" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#60AAFF" /><stop offset="100%" stop-color="#256AF2" /></linearGradient>
+    <linearGradient id="gPurple" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#A080FF" /><stop offset="100%" stop-color="#7446F5" /></linearGradient>
+    <linearGradient id="gPink" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FF6AB8" /><stop offset="100%" stop-color="#F1318F" /></linearGradient>
+    <linearGradient id="gGold" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FFCE42" /><stop offset="100%" stop-color="#FF9714" /></linearGradient>
+    <mask id="m_300" maskUnits="userSpaceOnUse" x="0" y="0" width="256" height="256">
+      <rect width="256" height="256" fill="#000000" />
+      <g transform="translate(128 128) rotate(300)"><path d="M -26 -84 A 12 12 0 0 1 -14 -96 L 14 -96 A 12 12 0 0 1 26 -84 L 24 -36 Q 23 -28 15 -26 L -15 -26 Q -23 -28 -24 -36 Z" fill="#FFFFFF" /></g>
+      <g transform="translate(128 128) rotate(240)"><path d="M -26 -84 A 12 12 0 0 1 -14 -96 L 14 -96 A 12 12 0 0 1 26 -84 L 24 -36 Q 23 -28 15 -26 L -15 -26 Q -23 -28 -24 -36 Z" fill="#000000" stroke="#000000" stroke-width="18" stroke-linejoin="round" /></g>
+      <g transform="translate(128 128)"><polygon points="0,-16 6.2,-7.2 16.5,-9.5 11.2,0 16.5,9.5 6.2,7.2 0,16 -6.2,7.2 -16.5,9.5 -11.2,0 -16.5,-9.5 -6.2,-7.2" fill="#000000" stroke="#000000" stroke-width="4" stroke-linejoin="round" /></g>
+    </mask>
+    <mask id="m_240" maskUnits="userSpaceOnUse" x="0" y="0" width="256" height="256">
+      <rect width="256" height="256" fill="#000000" />
+      <g transform="translate(128 128) rotate(240)"><path d="M -26 -84 A 12 12 0 0 1 -14 -96 L 14 -96 A 12 12 0 0 1 26 -84 L 24 -36 Q 23 -28 15 -26 L -15 -26 Q -23 -28 -24 -36 Z" fill="#FFFFFF" /></g>
+      <g transform="translate(128 128) rotate(180)"><path d="M -26 -84 A 12 12 0 0 1 -14 -96 L 14 -96 A 12 12 0 0 1 26 -84 L 24 -36 Q 23 -28 15 -26 L -15 -26 Q -23 -28 -24 -36 Z" fill="#000000" stroke="#000000" stroke-width="18" stroke-linejoin="round" /></g>
+      <g transform="translate(128 128)"><polygon points="0,-16 6.2,-7.2 16.5,-9.5 11.2,0 16.5,9.5 6.2,7.2 0,16 -6.2,7.2 -16.5,9.5 -11.2,0 -16.5,-9.5 -6.2,-7.2" fill="#000000" stroke="#000000" stroke-width="4" stroke-linejoin="round" /></g>
+    </mask>
+    <mask id="m_180" maskUnits="userSpaceOnUse" x="0" y="0" width="256" height="256">
+      <rect width="256" height="256" fill="#000000" />
+      <g transform="translate(128 128) rotate(180)"><path d="M -26 -84 A 12 12 0 0 1 -14 -96 L 14 -96 A 12 12 0 0 1 26 -84 L 24 -36 Q 23 -28 15 -26 L -15 -26 Q -23 -28 -24 -36 Z" fill="#FFFFFF" /></g>
+      <g transform="translate(128 128) rotate(120)"><path d="M -26 -84 A 12 12 0 0 1 -14 -96 L 14 -96 A 12 12 0 0 1 26 -84 L 24 -36 Q 23 -28 15 -26 L -15 -26 Q -23 -28 -24 -36 Z" fill="#000000" stroke="#000000" stroke-width="18" stroke-linejoin="round" /></g>
+      <g transform="translate(128 128)"><polygon points="0,-16 6.2,-7.2 16.5,-9.5 11.2,0 16.5,9.5 6.2,7.2 0,16 -6.2,7.2 -16.5,9.5 -11.2,0 -16.5,-9.5 -6.2,-7.2" fill="#000000" stroke="#000000" stroke-width="4" stroke-linejoin="round" /></g>
+    </mask>
+    <mask id="m_120" maskUnits="userSpaceOnUse" x="0" y="0" width="256" height="256">
+      <rect width="256" height="256" fill="#000000" />
+      <g transform="translate(128 128) rotate(120)"><path d="M -26 -84 A 12 12 0 0 1 -14 -96 L 14 -96 A 12 12 0 0 1 26 -84 L 24 -36 Q 23 -28 15 -26 L -15 -26 Q -23 -28 -24 -36 Z" fill="#FFFFFF" /></g>
+      <g transform="translate(128 128) rotate(60)"><path d="M -26 -84 A 12 12 0 0 1 -14 -96 L 14 -96 A 12 12 0 0 1 26 -84 L 24 -36 Q 23 -28 15 -26 L -15 -26 Q -23 -28 -24 -36 Z" fill="#000000" stroke="#000000" stroke-width="18" stroke-linejoin="round" /></g>
+      <g transform="translate(128 128)"><polygon points="0,-16 6.2,-7.2 16.5,-9.5 11.2,0 16.5,9.5 6.2,7.2 0,16 -6.2,7.2 -16.5,9.5 -11.2,0 -16.5,-9.5 -6.2,-7.2" fill="#000000" stroke="#000000" stroke-width="4" stroke-linejoin="round" /></g>
+    </mask>
+    <mask id="m_60" maskUnits="userSpaceOnUse" x="0" y="0" width="256" height="256">
+      <rect width="256" height="256" fill="#000000" />
+      <g transform="translate(128 128) rotate(60)"><path d="M -26 -84 A 12 12 0 0 1 -14 -96 L 14 -96 A 12 12 0 0 1 26 -84 L 24 -36 Q 23 -28 15 -26 L -15 -26 Q -23 -28 -24 -36 Z" fill="#FFFFFF" /></g>
+      <g transform="translate(128 128) rotate(0)"><path d="M -26 -84 A 12 12 0 0 1 -14 -96 L 14 -96 A 12 12 0 0 1 26 -84 L 24 -36 Q 23 -28 15 -26 L -15 -26 Q -23 -28 -24 -36 Z" fill="#000000" stroke="#000000" stroke-width="18" stroke-linejoin="round" /></g>
+      <g transform="translate(128 128)"><polygon points="0,-16 6.2,-7.2 16.5,-9.5 11.2,0 16.5,9.5 6.2,7.2 0,16 -6.2,7.2 -16.5,9.5 -11.2,0 -16.5,-9.5 -6.2,-7.2" fill="#000000" stroke="#000000" stroke-width="4" stroke-linejoin="round" /></g>
+    </mask>
+    <mask id="m_0" maskUnits="userSpaceOnUse" x="0" y="0" width="256" height="256">
+      <rect width="256" height="256" fill="#000000" />
+      <g transform="translate(128 128) rotate(0)"><path d="M -26 -84 A 12 12 0 0 1 -14 -96 L 14 -96 A 12 12 0 0 1 26 -84 L 24 -36 Q 23 -28 15 -26 L -15 -26 Q -23 -28 -24 -36 Z" fill="#FFFFFF" /></g>
+      <g transform="translate(128 128) rotate(300)"><path d="M -26 -84 A 12 12 0 0 1 -14 -96 L 14 -96 A 12 12 0 0 1 26 -84 L 24 -36 Q 23 -28 15 -26 L -15 -26 Q -23 -28 -24 -36 Z" fill="#000000" stroke="#000000" stroke-width="18" stroke-linejoin="round" /></g>
+      <g transform="translate(128 128)"><polygon points="0,-16 6.2,-7.2 16.5,-9.5 11.2,0 16.5,9.5 6.2,7.2 0,16 -6.2,7.2 -16.5,9.5 -11.2,0 -16.5,-9.5 -6.2,-7.2" fill="#000000" stroke="#000000" stroke-width="4" stroke-linejoin="round" /></g>
+    </mask>
+    
+    
+  </defs>
+<g>
+      <g mask="url(#m_300)"><g transform="translate(128 128) rotate(300)"><path d="M -26 -84 A 12 12 0 0 1 -14 -96 L 14 -96 A 12 12 0 0 1 26 -84 L 24 -36 Q 23 -28 15 -26 L -15 -26 Q -23 -28 -24 -36 Z" fill="url(#gGold)" /></g></g>
+      <g mask="url(#m_240)"><g transform="translate(128 128) rotate(240)"><path d="M -26 -84 A 12 12 0 0 1 -14 -96 L 14 -96 A 12 12 0 0 1 26 -84 L 24 -36 Q 23 -28 15 -26 L -15 -26 Q -23 -28 -24 -36 Z" fill="url(#gPink)" /></g></g>
+      <g mask="url(#m_180)"><g transform="translate(128 128) rotate(180)"><path d="M -26 -84 A 12 12 0 0 1 -14 -96 L 14 -96 A 12 12 0 0 1 26 -84 L 24 -36 Q 23 -28 15 -26 L -15 -26 Q -23 -28 -24 -36 Z" fill="url(#gPurple)" /></g></g>
+      <g mask="url(#m_120)"><g transform="translate(128 128) rotate(120)"><path d="M -26 -84 A 12 12 0 0 1 -14 -96 L 14 -96 A 12 12 0 0 1 26 -84 L 24 -36 Q 23 -28 15 -26 L -15 -26 Q -23 -28 -24 -36 Z" fill="url(#gBlue)" /></g></g>
+      <g mask="url(#m_60)"><g transform="translate(128 128) rotate(60)"><path d="M -26 -84 A 12 12 0 0 1 -14 -96 L 14 -96 A 12 12 0 0 1 26 -84 L 24 -36 Q 23 -28 15 -26 L -15 -26 Q -23 -28 -24 -36 Z" fill="url(#gCyan)" /></g></g>
+      <g mask="url(#m_0)"><g transform="translate(128 128) rotate(0)"><path d="M -26 -84 A 12 12 0 0 1 -14 -96 L 14 -96 A 12 12 0 0 1 26 -84 L 24 -36 Q 23 -28 15 -26 L -15 -26 Q -23 -28 -24 -36 Z" fill="url(#gMint)" /></g></g>
+</g>
+</svg>

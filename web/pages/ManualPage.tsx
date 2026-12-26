@@ -122,18 +122,18 @@ export function ManualPage() {
       <aside className="min-w-0 md:border-r md:border-light-outline-variant md:pr-5" aria-label="说明书导航">
         <div className="md:sticky md:top-24 md:max-h-[calc(100dvh-7rem)] md:overflow-y-auto">
           <div className="hidden md:block">
-            <p className="mb-5 px-2 font-title text-[18px] leading-tight text-light-on-surface">说明书</p>
+            <p className="mb-5 px-2 font-title type-title leading-tight text-light-on-surface">说明书</p>
             <nav aria-label="章节目录" className="space-y-5">
               {CHAPTER_GROUPS.map(({ label, chapters }) => (
                 <div key={label}>
-                  <p className="mb-1.5 px-2 font-label text-[13px] font-semibold leading-5 text-light-on-surface">{label}</p>
+                  <p className="mb-1.5 px-2 font-label type-label font-semibold leading-5 text-light-on-surface">{label}</p>
                   <ul className="ml-2.5 space-y-0.5">
                     {chapters.map((entry) => (
                       <li key={entry.id}>
                         <NavLink
                           to={chapterPath(entry.id)}
                           end
-                          className={({ isActive }) => `flex min-h-9 items-center rounded-md px-2.5 py-1.5 font-body text-[13px] leading-5 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-light-primary ${
+                          className={({ isActive }) => `flex min-h-9 items-center rounded-md px-2.5 py-1.5 font-body type-label leading-5 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-light-primary ${
                             isActive
                               ? 'bg-light-primary-container font-medium text-light-on-primary-container'
                               : 'text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface'
@@ -168,7 +168,7 @@ export function ManualPage() {
       </aside>
       <article aria-labelledby="manual-title" className="w-full min-w-0 max-w-[60rem] space-y-6 break-words md:space-y-8">
         <header className="border-b border-light-outline-variant pb-4 md:pb-6">
-          <h1 id="manual-title" ref={heading} tabIndex={-1} className="font-headline text-[27px] leading-tight tracking-tight outline-none sm:text-[34px]">
+          <h1 id="manual-title" ref={heading} tabIndex={-1} className="font-headline type-display leading-tight tracking-tight outline-none sm:type-display">
             {chapter.title}
           </h1>
           <p className={`mt-2 max-w-[44rem] ${BODY_TEXT}`}>{chapter.introduction}</p>

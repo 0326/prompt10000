@@ -33,8 +33,8 @@ function MetricCard({ label, value, detail }: { label: string; value: number; de
   return (
     <article className="rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-4">
       <p className="font-label text-label-sm text-light-on-surface-variant">{label}</p>
-      <p className="mt-2 font-headline text-[28px] leading-none tabular-nums text-light-on-surface">{formatNumber(value)}</p>
-      <p className="mt-2 font-body text-[11px] text-light-on-surface-variant">{detail}</p>
+      <p className="mt-2 font-headline type-display leading-none tabular-nums text-light-on-surface">{formatNumber(value)}</p>
+      <p className="mt-2 font-body type-caption text-light-on-surface-variant">{detail}</p>
     </article>
   );
 }
@@ -59,7 +59,7 @@ function TrendChart({ data }: { data: AnalyticsDashboard['daily'] }) {
           <h3 className="font-title text-title-md text-light-on-surface">访问趋势</h3>
           <p className="mt-1 font-body text-body-sm text-light-on-surface-variant">每日页面浏览量与独立访客</p>
         </div>
-        <div className="flex items-center gap-3 font-label text-[11px] text-light-on-surface-variant">
+        <div className="flex items-center gap-3 font-label type-caption text-light-on-surface-variant">
           <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-[#2D52EC]" />PV</span>
           <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-[#0F9F8F]" />UV</span>
         </div>
@@ -127,7 +127,7 @@ export function AdminAnalytics({ onRead }: { onRead: (days: number) => Promise<A
     <div className="flex flex-col gap-gutter-md">
       <section className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md">
         <div>
-          <h2 className="font-title text-title-lg text-light-on-surface">网站数据概览</h2>
+          <h2 className="font-title text-headline-lg text-light-on-surface">网站数据概览</h2>
           <p className="mt-1 font-body text-body-sm text-light-on-surface-variant">
             {data ? `${data.range.startDate} 至 ${data.range.endDate}` : '查看访问、用户和关键操作数据'}
           </p>
@@ -240,7 +240,7 @@ export function AdminAnalytics({ onRead }: { onRead: (days: number) => Promise<A
                             </div>
                             <div className="min-w-0">
                               <p className="max-w-64 truncate font-medium">{style?.title ?? item.styleId}</p>
-                              <p className="mt-0.5 max-w-64 truncate font-body text-[11px] text-light-on-surface-variant">{style?.subCategory ?? item.styleId}</p>
+                              <p className="mt-0.5 max-w-64 truncate font-body type-caption text-light-on-surface-variant">{style?.subCategory ?? item.styleId}</p>
                             </div>
                           </div>
                         </td>
@@ -277,7 +277,7 @@ export function AdminAnalytics({ onRead }: { onRead: (days: number) => Promise<A
                     const label = page.path === '/' ? '风格库首页' : page.path === '/inspiration' ? '灵感库' : page.path.startsWith('/manual') ? '说明书' : page.path === '/moodboard' ? '我的收藏' : page.path === '/admin' ? '管理后台' : style ? `创作台 · ${style.title}` : page.path;
                     return (
                       <tr key={page.path} className="text-light-on-surface">
-                        <td className="px-4 py-3"><span className="block truncate">{label}</span><span className="mt-0.5 block font-mono text-[11px] text-light-on-surface-variant">{page.path}</span></td>
+                        <td className="px-4 py-3"><span className="block truncate">{label}</span><span className="mt-0.5 block font-mono type-caption text-light-on-surface-variant">{page.path}</span></td>
                         <td className="px-4 py-3 text-right tabular-nums">{formatNumber(page.pageViews)}</td>
                         <td className="px-4 py-3 text-right tabular-nums">{formatNumber(page.uniqueVisitors)}</td>
                       </tr>
@@ -289,7 +289,7 @@ export function AdminAnalytics({ onRead }: { onRead: (days: number) => Promise<A
             </div>
           </section>
 
-          <p className="font-body text-[11px] leading-relaxed text-light-on-surface-variant">
+          <p className="font-body type-caption leading-relaxed text-light-on-surface-variant">
             数据自统计功能上线后开始累积。UV 按浏览器本地随机访客标识去重，登录用户按 TRAE 账号去重；不记录提示词正文、搜索关键词或其他表单内容。画风“查看”按进入对应创作台计次，“总互动”为该画风全部已采集事件之和。
           </p>
         </>

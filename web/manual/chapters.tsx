@@ -66,7 +66,7 @@ export function OverviewChapter() {
                 <div className="aspect-[3/4] overflow-hidden sm:aspect-square">
                   <StylePreview style={style} variant="gallery" className="[&_img]:object-contain" />
                 </div>
-                <figcaption className="px-3 py-2 text-[13px] leading-5 text-light-on-surface-variant">{style.subCategory} · SEED娘</figcaption>
+                <figcaption className="px-3 py-2 type-label leading-5 text-light-on-surface-variant">{style.subCategory} · SEED娘</figcaption>
               </figure>
             ))}
           </div>
@@ -94,7 +94,7 @@ export function OverviewChapter() {
                 />
               </a>
               <figcaption className="space-y-1 border-t border-light-outline-variant px-3 py-3 sm:px-4">
-                <h3 className="font-title text-[16px] leading-6 text-light-on-surface">{subject.name}</h3>
+                <h3 className="font-title type-body leading-6 text-light-on-surface">{subject.name}</h3>
                 <p className={BODY_TEXT}>{subject.description}</p>
               </figcaption>
             </figure>
@@ -204,12 +204,12 @@ export function ModelsChapter() {
             return (
               <div key={key} className="grid gap-2 px-4 py-4 sm:grid-cols-[minmax(0,9rem)_1fr] sm:gap-4">
                 <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 sm:flex-col">
-                  {link ? <Link to={link} className={`font-title text-[16px] ${TEXT_LINK}`}>{family.label}</Link> : <span className="font-title text-[16px]">{family.label}</span>}
-                  <span className={`text-[12px] ${active ? 'text-light-primary' : 'text-light-on-surface-variant'}`}>{status}</span>
+                  {link ? <Link to={link} className={`font-title type-body ${TEXT_LINK}`}>{family.label}</Link> : <span className="font-title type-body">{family.label}</span>}
+                  <span className={`type-caption ${active ? 'text-light-primary' : 'text-light-on-surface-variant'}`}>{status}</span>
                 </div>
                 <div className="space-y-1">
                   <p className={BODY_TEXT}>{use}</p>
-                  {active && <p className="text-[13px] leading-5 text-light-on-surface-variant">{active.versions.map((item) => item.label).join(' · ')}</p>}
+                  {active && <p className="type-label leading-5 text-light-on-surface-variant">{active.versions.map((item) => item.label).join(' · ')}</p>}
                 </div>
               </div>
             );
@@ -305,17 +305,17 @@ export function GptImageChapter() {
       <Section title="尺寸、质量与透明底">
         <dl className="divide-y divide-light-outline-variant overflow-hidden rounded-md border border-light-outline-variant bg-white">
           <div className="px-4 py-3">
-            <dt className="font-title text-[14px]">尺寸 <code className="font-mono text-[12px] text-light-primary">size</code></dt>
+            <dt className="font-title type-label">尺寸 <code className="font-mono type-caption text-light-primary">size</code></dt>
             <dd className={BODY_TEXT}>使用创作台推荐的像素尺寸。自定义尺寸的两边须为 16 的倍数，比例介于 1:3 与 3:1，最长边不超过 3840 像素，总像素在 655,360 至 8,294,400 之间。</dd>
           </div>
           <div className="px-4 py-3">
-            <dt className="font-title text-[14px]">渲染质量 <code className="font-mono text-[12px] text-light-primary">quality</code></dt>
+            <dt className="font-title type-label">渲染质量 <code className="font-mono type-caption text-light-primary">quality</code></dt>
             <dd className={BODY_TEXT}>
               草稿可先用 <code>low</code>，有小字或纹理时对比 <code>medium</code> 和 <code>high</code>。复杂版式可在质量相同的情况下比较规划强度 <code>complexity</code>。
             </dd>
           </div>
           <div className="px-4 py-3">
-            <dt className="font-title text-[14px]">透明背景 <code className="font-mono text-[12px] text-light-primary">background</code></dt>
+            <dt className="font-title type-label">透明背景 <code className="font-mono type-caption text-light-primary">background</code></dt>
             <dd className={BODY_TEXT}>使用 <code>transparent</code>，选择 PNG 或 WebP。保存后把图放在深浅不同的底色上，检查边缘和真实透明通道。</dd>
           </div>
         </dl>
@@ -367,15 +367,15 @@ export function NanoBananaChapter() {
       <Section title="分辨率、Thinking 与透明背景">
         <dl className="divide-y divide-light-outline-variant overflow-hidden rounded-md border border-light-outline-variant bg-white">
           <div className="px-4 py-3">
-            <dt className="font-title text-[14px]">分辨率 <code className="font-mono text-[12px] text-light-primary">imageSize</code></dt>
+            <dt className="font-title type-label">分辨率 <code className="font-mono type-caption text-light-primary">imageSize</code></dt>
             <dd className={BODY_TEXT}>使用大写 <code>1K / 2K / 4K / 8K</code>。8K 需要 <code>v1beta</code>，并为 4K / 8K 请求配置至少 300 秒客户端超时。</dd>
           </div>
           <div className="px-4 py-3">
-            <dt className="font-title text-[14px]">思考强度 <code className="font-mono text-[12px] text-light-primary">thinkingLevel</code></dt>
+            <dt className="font-title type-label">思考强度 <code className="font-mono type-caption text-light-primary">thinkingLevel</code></dt>
             <dd className={BODY_TEXT}>支持 <code>minimal / medium / high</code>，默认 medium，不可完全关闭。图像请求不要设置 <code>max_output_tokens</code>。</dd>
           </div>
           <div className="px-4 py-3">
-            <dt className="font-title text-[14px]">透明背景 <code className="font-mono text-[12px] text-light-primary">background</code></dt>
+            <dt className="font-title type-label">透明背景 <code className="font-mono type-caption text-light-primary">background</code></dt>
             <dd className={BODY_TEXT}>使用 <code>v1beta + transparent + PNG</code>。提示词不要同时要求白底、纯色底或棋盘格；验收时检查实际 Alpha 数值，而不只看文件是否为 RGBA。</dd>
           </div>
         </dl>
@@ -412,7 +412,7 @@ export function FaqChapter() {
     <div className="space-y-2.5">
       {FAQ.map(([question, answer]) => (
         <details key={question} className="group overflow-hidden rounded-md border border-light-outline-variant bg-white">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 font-label text-[14px] leading-6 text-light-on-surface hover:bg-light-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-light-primary [&::-webkit-details-marker]:hidden">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5 font-label type-label leading-6 text-light-on-surface hover:bg-light-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-light-primary [&::-webkit-details-marker]:hidden">
             {question}
             <Icon name="expand_more" className="text-[18px] text-light-on-surface-variant group-open:rotate-180" />
           </summary>

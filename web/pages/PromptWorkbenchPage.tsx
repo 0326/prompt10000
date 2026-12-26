@@ -126,7 +126,7 @@ function OptionButtons<T extends string>({
         >
           {option.label}
           {option.badge && (
-            <span className={`rounded-full px-1.5 py-0.5 text-[10px] ${value === option.value ? 'bg-white/20' : 'bg-amber-gold/20 text-[#8A4B00]'}`}>
+            <span className={`rounded-full px-1.5 py-0.5 type-caption ${value === option.value ? 'bg-white/20' : 'bg-amber-gold/20 text-[#8A4B00]'}`}>
               {option.badge}
             </span>
           )}
@@ -150,7 +150,7 @@ type WorkbenchProps = Omit<PromptWorkbenchPageProps, 'recipes'> & {
 
 function Workbench({ style, recipe, selection, ...props }: WorkbenchProps) {
   const { content } = useContent();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const location = useLocation();
   const cameFromInspiration = (location.state as { from?: string } | null)?.from === '/inspiration';
   const backTo = cameFromInspiration ? '/inspiration' : '/';
@@ -176,8 +176,10 @@ function Workbench({ style, recipe, selection, ...props }: WorkbenchProps) {
   const savedFamily = restoringModel ? selection.options.find((option) => option.model === recipe?.model) : undefined;
   const savedVersion = recipe && savedFamily?.versions.find((option) => option.id === getRecipeModelVersion(recipe));
   const modelUnavailable = restoringModel && !savedVersion;
-  const family = savedVersion && savedFamily ? savedFamily : selection.family;
-  const version = savedVersion || selection.version;
+  const requestedFamily = selection.options.find((option) => option.model === searchParams.get('model'));
+  const requestedVersion = requestedFamily?.versions.find((option) => option.id === searchParams.get('version'));
+  const family = savedVersion && savedFamily ? savedFamily : (requestedFamily ?? selection.family);
+  const version = savedVersion || requestedVersion || (selection.family.model === family.model ? selection.version : family.defaultVersion);
   const target = version.target;
   const mode = recipe ? resolveDeliverableMode(recipe) : 'poster';
   const showTrae = target.model === 'seedream' && mode !== 'reference' && !modelUnavailable;
@@ -186,6 +188,11 @@ function Workbench({ style, recipe, selection, ...props }: WorkbenchProps) {
     setRestoringModel(false);
     setSendStatus('idle');
     selection.onSelect(model, versionId);
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.set('model', model);
+    if (versionId) nextParams.set('version', versionId);
+    else nextParams.delete('version');
+    setSearchParams(nextParams, { replace: true });
   }
 
   const compileInput = useMemo<CompilePromptInput>(
@@ -327,7 +334,7 @@ function Workbench({ style, recipe, selection, ...props }: WorkbenchProps) {
                 : 'border-light-outline-variant bg-white text-light-on-surface-variant hover:border-light-primary hover:text-light-primary'
             }`}
           >
-            <Icon className="text-[15px]" name={saved ? 'bookmark_filled' : 'bookmark'} />
+            <Icon className="text-[16px]" name={saved ? 'bookmark_filled' : 'bookmark'} />
             <span>
               {saveStatus === 'saving'
                 ? '保存中…'
@@ -451,7 +458,7 @@ function Workbench({ style, recipe, selection, ...props }: WorkbenchProps) {
                       aria-pressed={action === item.value}
                       title={item.value}
                       onClick={() => setAction(item.value)}
-                      className={`rounded-full border px-2 py-0.5 font-label text-[11px] transition-colors duration-state-change ${
+                      className={`rounded-full border px-2 py-0.5 font-label type-caption transition-colors duration-state-change ${
                         action === item.value
                           ? 'border-light-primary bg-light-primary-container text-light-primary'
                           : 'border-light-outline-variant bg-white text-light-on-surface-variant hover:border-light-primary hover:text-light-primary'
@@ -486,7 +493,7 @@ function Workbench({ style, recipe, selection, ...props }: WorkbenchProps) {
                       aria-pressed={scene === item.value}
                       title={item.value}
                       onClick={() => setScene(item.value)}
-                      className={`rounded-full border px-2 py-0.5 font-label text-[11px] transition-colors duration-state-change ${
+                      className={`rounded-full border px-2 py-0.5 font-label type-caption transition-colors duration-state-change ${
                         scene === item.value
                           ? 'border-light-primary bg-light-primary-container text-light-primary'
                           : 'border-light-outline-variant bg-white text-light-on-surface-variant hover:border-light-primary hover:text-light-primary'
@@ -506,7 +513,7 @@ function Workbench({ style, recipe, selection, ...props }: WorkbenchProps) {
                 placeholder="可选，如：雨后街道，蓝紫霓虹反射，无其他人物"
                 className="w-full resize-y rounded bg-white border border-light-outline-variant px-3 py-2 font-body text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:outline-none focus:border-light-primary focus:ring-1 focus:ring-light-primary"
               />
-              <p className="font-body text-[11px] text-light-on-surface-variant">
+              <p className="font-body type-caption text-light-on-surface-variant">
                 默认项在所有画风下保持一致；选择「画风推荐」才使用当前画风的专属描述。
               </p>
             </div>
@@ -537,7 +544,7 @@ function Workbench({ style, recipe, selection, ...props }: WorkbenchProps) {
                       type="button"
                       aria-pressed={active}
                       onClick={() => setAspectRatio(ratio)}
-                      className={`flex flex-col items-center justify-center gap-1 rounded border py-1.5 px-1 font-mono text-[11px] leading-tight transition-colors duration-state-change ${
+                      className={`flex flex-col items-center justify-center gap-1 rounded border py-1.5 px-1 font-mono type-caption leading-tight transition-colors duration-state-change ${
                         active
                           ? 'border-light-primary bg-light-primary-container text-light-primary font-medium'
                           : 'border-light-outline-variant bg-white text-light-on-surface-variant hover:border-light-primary/50 hover:text-light-on-surface'
@@ -566,7 +573,7 @@ function Workbench({ style, recipe, selection, ...props }: WorkbenchProps) {
                 <span className="font-label text-label-sm text-light-on-surface">高级微调（光线 / 色彩 / 构图）</span>
                 <span className="flex items-center gap-1.5">
                   {overridden && (
-                    <span className="rounded-full bg-light-primary-container px-2 py-0.5 font-label text-[11px] text-light-primary">
+                    <span className="rounded-full bg-light-primary-container px-2 py-0.5 font-label type-caption text-light-primary">
                       已自定义
                     </span>
                   )}

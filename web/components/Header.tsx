@@ -89,13 +89,11 @@ export function Header({
               to="/"
               className="flex items-center gap-gutter-sm text-light-on-surface"
             >
-              <div className="w-10 h-10 rounded-sm border border-light-outline-variant/60 bg-gradient-to-br from-light-primary-container via-light-surface-container-lowest to-light-surface-container-low flex items-center justify-center shrink-0 overflow-hidden">
-                <img
-                  src={asset("/assets/images/logo.webp")}
-                  alt="千图万词王品牌 Logo"
-                  className="w-full h-full object-cover"
-                />
-              </div>
+              <img
+                src={asset("/assets/images/logo.webp")}
+                alt="千图万词王品牌 Logo"
+                className="h-10 w-10 shrink-0 object-contain"
+              />
               <div className="flex flex-col gap-1">
                 <span className="font-display text-title-md text-light-on-surface leading-tight">
                   千图万词王

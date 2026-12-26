@@ -29,7 +29,7 @@ export function GalleryBannerCopy({ model, usesTrae }: { model: string; usesTrae
               index === current ? "opacity-100" : "pointer-events-none select-none opacity-0"
             }`}
           >
-            <h1 className="max-w-3xl text-balance font-headline text-headline-lg tracking-tight text-[color:var(--banner-ink)] md:text-[30px] md:leading-9">
+            <h1 className="max-w-3xl text-balance font-headline text-headline-lg tracking-tight text-[color:var(--banner-ink)] md:type-display md:leading-9">
               {title}
             </h1>
             <p className="mt-1 max-w-2xl font-body text-body-sm leading-relaxed text-[color:var(--banner-muted)]">

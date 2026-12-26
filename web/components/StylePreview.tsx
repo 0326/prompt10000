@@ -13,21 +13,27 @@ interface StylePreviewProps {
   className?: string;
 }
 
-function BrandPending({ label, overlay = false }: { label: string; overlay?: boolean }) {
+function BrandMark({ loading = false }: { loading?: boolean }) {
   const asset = useAsset();
+  return (
+    <img
+      src={asset('/assets/icons/brand-loading.svg')}
+      alt=""
+      aria-hidden="true"
+      className={`h-20 w-20 object-contain sm:h-24 sm:w-24 ${loading ? 'brand-loading-mark' : 'opacity-75'}`}
+    />
+  );
+}
+
+function BrandPending({ label, overlay = false }: { label: string; overlay?: boolean }) {
   return (
     <div
       className={`flex h-full w-full flex-col items-center justify-center gap-2 bg-light-surface-container-low ${
         overlay ? 'absolute inset-0 z-0' : ''
       }`}
     >
-      <img
-        src={asset('/assets/images/logo.webp')}
-        alt=""
-        aria-hidden="true"
-        className="h-20 w-20 animate-pulse object-contain opacity-70 sm:h-24 sm:w-24"
-      />
-      <span className="font-label text-[11px] text-light-on-surface-variant">{label}</span>
+      <BrandMark loading={overlay} />
+      <span className="font-label type-caption text-light-on-surface-variant">{label}</span>
     </div>
   );
 }
@@ -84,12 +90,7 @@ export function StylePreview({
     >
       <div className="absolute inset-0 flex flex-col">
         <div className="flex h-[42%] shrink-0 items-center justify-center border-b border-light-outline-variant bg-white/70">
-          <img
-            src={asset('/assets/images/logo.webp')}
-            alt=""
-            aria-hidden="true"
-            className="h-20 w-20 object-contain opacity-75 sm:h-24 sm:w-24"
-          />
+          <BrandMark />
         </div>
         <div className="relative flex flex-1 flex-col justify-between overflow-hidden p-gutter-md">
           <div
@@ -101,12 +102,12 @@ export function StylePreview({
               backgroundSize: '24px 24px',
             }}
           />
-          <div className="relative flex items-center justify-between font-mono text-[10px] tracking-[0.14em] text-light-on-surface-variant">
+          <div className="relative flex items-center justify-between font-mono type-caption tracking-[0.14em] text-light-on-surface-variant">
             <span>STYLE SAMPLE</span>
             <span>{style.assetStatus === 'draft' ? 'DRAFT' : '5.0 VERIFIED'}</span>
           </div>
           <div className="relative">
-            <p className="font-mono text-[10px] tracking-wide text-light-primary">
+            <p className="font-mono type-caption tracking-wide text-light-primary">
               {style.kernel.colorPalette}
             </p>
             <p className="mt-gutter-sm font-title text-title-md leading-snug text-light-on-surface">
@@ -116,7 +117,7 @@ export function StylePreview({
               {style.title}
             </p>
           </div>
-          <div className="relative flex items-center justify-between border-t border-light-outline-variant pt-gutter-sm font-mono text-[10px] tracking-[0.12em] text-light-on-surface-variant">
+          <div className="relative flex items-center justify-between border-t border-light-outline-variant pt-gutter-sm font-mono type-caption tracking-[0.12em] text-light-on-surface-variant">
             <span>SEEDREAM 5.0</span>
             <span>{mode === 'case' ? 'CASE PENDING' : 'TEST PENDING'}</span>
           </div>

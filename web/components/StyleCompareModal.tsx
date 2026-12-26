@@ -22,7 +22,7 @@ function StyleSpecCard({ style, index }: { style: StyleItem; index: number }) {
             {style.subCategory}
           </h3>
         </div>
-        <span className="rounded-full bg-light-surface-container-low px-2 py-0.5 font-mono text-[10px] text-light-on-surface-variant">
+        <span className="rounded-full bg-light-surface-container-low px-2 py-0.5 font-mono type-caption text-light-on-surface-variant">
           {style.assetStatus === 'draft' ? '占位预览' : '5.0 实测'}
         </span>
       </div>
@@ -195,7 +195,7 @@ export function StyleCompareModal({
                   className="absolute inset-y-0 z-20 w-0.5 bg-white shadow-[0_0_0_1px_rgba(20,22,28,0.25)]"
                   style={{ left: `${sliderPosition}%` }}
                 >
-                  <span className="absolute left-1/2 top-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-light-outline-variant bg-white font-mono text-[11px] text-light-on-surface shadow-md">
+                  <span className="absolute left-1/2 top-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-light-outline-variant bg-white font-mono type-caption text-light-on-surface shadow-md">
                     A/B
                   </span>
                 </div>

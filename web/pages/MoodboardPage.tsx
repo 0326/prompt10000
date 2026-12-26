@@ -38,7 +38,7 @@ export function MoodboardPage({ savedRecipes, onRemoveRecipe }: MoodboardPagePro
 
       {savedRecipes.length === 0 ? (
         <div className="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-xl text-center flex flex-col items-center gap-gutter-sm">
-          <Icon className="text-[36px] text-light-outline" name="bookmark" />
+          <Icon className="text-[30px] text-light-outline" name="bookmark" />
           <p className="font-title text-title-md text-light-on-surface">
             暂无收藏的提示词配方
           </p>
@@ -73,10 +73,10 @@ export function MoodboardPage({ savedRecipes, onRemoveRecipe }: MoodboardPagePro
                       </span>
                     </div>
                     <div className="flex flex-wrap gap-1.5">
-                      <span className="rounded-full bg-light-primary-container px-2 py-0.5 font-mono text-[10px] text-light-on-primary-container">
+                      <span className="rounded-full bg-light-primary-container px-2 py-0.5 font-mono type-caption text-light-on-primary-container">
                         {MODE_LABELS[resolveDeliverableMode(recipe)]}
                       </span>
-                      <span className="rounded-full border border-light-outline-variant px-2 py-0.5 font-mono text-[10px] text-light-on-surface-variant">
+                      <span className="rounded-full border border-light-outline-variant px-2 py-0.5 font-mono type-caption text-light-on-surface-variant">
                         {version?.label ?? `${family.label} · 版本未知`}
                       </span>
                     </div>

@@ -152,7 +152,7 @@ export function ModelSwitcher({
               >
                 <ModelLogo model={option.model} size={20} />
                 <span className="flex-1 whitespace-nowrap">{option.label}</span>
-                {option.disabled && <span className="whitespace-nowrap text-[11px]">{NO_MODEL_SAMPLES_LABEL}</span>}
+                {option.disabled && <span className="whitespace-nowrap type-caption">{NO_MODEL_SAMPLES_LABEL}</span>}
                 {selected && <Icon name="check" className={`text-[16px] ${accentText}`} />}
               </button>
             );

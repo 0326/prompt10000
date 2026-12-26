@@ -15,7 +15,7 @@ export function LoginScreen() {
   return (
     <div className="min-h-screen flex flex-col items-center justify-center gap-gutter-md bg-light-surface px-page-margin text-center">
       <div className="w-12 h-12 rounded bg-light-primary-container text-light-on-primary-container flex items-center justify-center">
-        <Icon name="bookmark" className="text-[24px]" />
+        <Icon name="bookmark" className="text-[30px]" />
       </div>
       <h1 className="font-headline text-headline-lg text-light-on-surface">千图万词王</h1>
       <p className="font-body text-body-sm text-light-on-surface-variant max-w-md">

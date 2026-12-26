@@ -12,6 +12,7 @@ import {
 } from "../../shared/inspiration.js";
 import { peekScroll, rememberScroll, restoreScrollPosition } from "../scroll-memory.js";
 import { trackAnalytics } from "../analytics.js";
+import type { ModelKey } from "../../shared/types.js";
 
 const BATCH_SIZE = INSPIRATION_PAGE_SIZE;
 const FALLBACK_RATIO = 3 / 4;
@@ -57,7 +58,7 @@ function FeedCard({ item, onOpen }: { item: FeedItem; onOpen: () => void }) {
 
   return (
     <Link
-      to={`/studio/${item.style.id}?subject=${item.subject}`}
+      to={`/studio/${item.style.id}?subject=${item.subject}&model=${item.model}`}
       state={{ from: "/inspiration" }}
       onClick={onOpen}
       className="group relative block overflow-hidden rounded-lg border border-light-outline-variant bg-light-surface-container-low shadow-sm transition-shadow hover:shadow-md"
@@ -74,7 +75,7 @@ function FeedCard({ item, onOpen }: { item: FeedItem; onOpen: () => void }) {
           !failed &&
           (ratio ? <CardSkeleton /> : <div className="aspect-[3/4] w-full" />)}
         {failed ? (
-          <div className="flex aspect-[3/4] w-full items-center justify-center bg-light-surface-container-low px-3 text-center font-label text-[11px] text-light-on-surface-variant">
+          <div className="flex aspect-[3/4] w-full items-center justify-center bg-light-surface-container-low px-3 text-center font-label type-caption text-light-on-surface-variant">
             {item.style.subCategory}
           </div>
         ) : (
@@ -90,7 +91,7 @@ function FeedCard({ item, onOpen }: { item: FeedItem; onOpen: () => void }) {
             } ${loaded ? "opacity-100" : "opacity-0"}`}
           />
         )}
-        <span className="absolute left-2 top-2 rounded-full bg-black/45 px-2 py-0.5 font-label text-[10px] leading-tight text-white backdrop-blur-sm">
+        <span className="absolute left-2 top-2 rounded-full bg-black/45 px-2 py-0.5 font-label type-caption leading-tight text-white backdrop-blur-sm">
           {item.style.subCategory}
         </span>
         <div
@@ -98,17 +99,17 @@ function FeedCard({ item, onOpen }: { item: FeedItem; onOpen: () => void }) {
             loaded && !failed ? "opacity-100" : "opacity-0"
           }`}
         >
-          <p className="line-clamp-2 font-title text-title-sm leading-snug text-white">
+          <p className="line-clamp-2 font-title text-title-md leading-snug text-white">
             {item.style.title}
           </p>
-          <p className="mt-0.5 flex items-center gap-1 font-mono text-[10px] tracking-wide text-white/75">
-            <Icon name="bookmark" className="text-[12px]" />
+          <p className="mt-0.5 flex items-center gap-1 font-mono type-caption tracking-wide text-white/75">
+            <Icon name="bookmark" className="text-[14px]" />
             {item.style.favoriteCount}
             <span aria-hidden="true">·</span>
             {item.style.tags.slice(0, 2).join(" / ")}
           </p>
         </div>
-        <span className="absolute right-2 top-2 rounded-full bg-white/85 px-2 py-0.5 font-label text-[10px] text-light-primary opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100">
+        <span className="absolute right-2 top-2 rounded-full bg-white/85 px-2 py-0.5 font-label type-caption text-light-primary opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100">
           去创作台
         </span>
       </div>
@@ -116,8 +117,9 @@ function FeedCard({ item, onOpen }: { item: FeedItem; onOpen: () => void }) {
   );
 }
 
-export function InspirationPage({ onReadPage }: {
+export function InspirationPage({ onReadPage, onSelectModel }: {
   onReadPage: (offset: number, limit: number) => Promise<InspirationPageData>;
+  onSelectModel: (model: ModelKey) => void;
 }) {
   const [items, setItems] = useState<InspirationItem[]>([]);
   const [total, setTotal] = useState<number | null>(null);
@@ -210,10 +212,12 @@ export function InspirationPage({ onReadPage }: {
 
   function handleOpenStyle(item: FeedItem) {
     rememberScroll("/inspiration", items.length);
+    onSelectModel(item.model);
     trackAnalytics({
       eventName: "inspiration_open",
       path: "/inspiration",
       styleId: item.style.id,
+      model: item.model,
       subjectPresetId: item.subject,
       source: "inspiration",
     });
@@ -296,7 +300,7 @@ export function InspirationPage({ onReadPage }: {
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
           className="fixed bottom-6 right-6 z-40 flex h-11 w-11 items-center justify-center rounded-full border border-light-outline-variant bg-white/95 text-light-primary shadow-lg backdrop-blur transition-transform hover:-translate-y-0.5"
         >
-          <Icon name="expand_more" className="rotate-180 text-[22px]" />
+          <Icon name="expand_more" className="rotate-180 text-[18px]" />
         </button>
       )}
     </main>
