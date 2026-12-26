@@ -13,6 +13,13 @@
     "usage_guide": "在对话里可以直接让 Agent 检索画风、编译并收藏提示词；也可以打开完整界面：在首页切换 SEED娘或 TRAE宝，按分类筛选画风并查看对应展示图，加入两个画风进行同主体并排或滑动对比，进入编译台调整主体、动作、场景与文案后复制 5.0 安全提示词，或收藏到我的词库。",
     "tags": ["AI 生图", "提示词", "画风灵感"],
     "category_ids": ["content_creation"],
-    "icon_ref": "appimg:app-images:87e504ebb343c633cf5fa09c5397f80900a4fe8c3619526fda584c8902798f30:450d16b1b8653891b7714412.png"
+    "icon_ref": "appimg:app-images:87e504ebb343c633cf5fa09c5397f80900a4fe8c3619526fda584c8902798f30:450d16b1b8653891b7714412.png",
+    "cover_ref": "appimg:app-images:e3ba57f0bf670dcebe6972d9be1c185709547aa70dd67ba81866467b7e38492c:4efd998f349531b472989705.png",
+    "preview_refs": [
+      "appimg:app-images:1f9e90b026fe8cf0fcc54eda8c80a0212f1f1f233460640b39c64e4934554879:bdf0d2d03bf14351264cc8ee.png",
+      "appimg:app-images:729ddceb23812d4e3a91cc2be44f7a9dc1a3584c9d193a6783bf993cf5fe6c61:653a14f53a61c465fa42c45a.png",
+      "appimg:app-images:476b52a804e0f9256d0b9a96d9bd74644092d423d3dbb284477a28fb4f2c2aac:6a30fe6de6b447916de9af3c.png",
+      "appimg:app-images:eb2d69ec6fe6aa3e531155b5c93a181e4b671a4fa9a0f8084e900be66b6a197f:1341d32f3cbbb058baefc7f9.png"
+    ]
   }
 }

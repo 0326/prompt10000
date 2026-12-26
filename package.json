@@ -27,7 +27,7 @@
     "zod": "4.2.0"
   },
   "devDependencies": {
-    "@byted-trae/trae-app-tools": "0.1.1",
+    "@byted-trae/trae-app-tools": "^0.2.2",
     "@types/node": "20.19.43",
     "@types/react": "18.3.12",
     "@types/react-dom": "18.3.7",
