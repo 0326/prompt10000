@@ -716,6 +716,97 @@ export default defineApp({
     },
   },
   routes(app, context) {
+    app.get('/favicon.ico', (_request, response) => {
+      response.redirect(301, '/assets/icons/favicon.ico');
+    });
+
+    app.get('/robots.txt', (request, response) => {
+      const origin = requestOrigin(request);
+      response.type('text/plain; charset=utf-8');
+      response.setHeader('Cache-Control', 'public, max-age=3600');
+      response.send([
+        'User-agent: *',
+        'Allow: /',
+        'Disallow: /api/',
+        '',
+        'User-agent: GPTBot',
+        'Allow: /',
+        '',
+        'User-agent: ClaudeBot',
+        'Allow: /',
+        '',
+        'User-agent: PerplexityBot',
+        'Allow: /',
+        '',
+        'User-agent: Google-Extended',
+        'Allow: /',
+        '',
+        `Sitemap: ${origin}/sitemap.xml`,
+        '',
+      ].join('\n'));
+    });
+
+    app.get('/sitemap.xml', (request, response) => {
+      const origin = requestOrigin(request);
+      response.type('application/xml; charset=utf-8');
+      response.setHeader('Cache-Control', 'public, max-age=3600');
+      response.send([
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+        '  <url>',
+        `    <loc>${origin}/</loc>`,
+        '    <lastmod>2026-12-13</lastmod>',
+        '    <changefreq>weekly</changefreq>',
+        '    <priority>1.0</priority>',
+        '  </url>',
+        '</urlset>',
+        '',
+      ].join('\n'));
+    });
+
+    app.get('/llms.txt', (request, response) => {
+      const origin = requestOrigin(request);
+      response.type('text/plain; charset=utf-8');
+      response.setHeader('Cache-Control', 'public, max-age=3600');
+      response.send([
+        '# 千图万词王 · AI 画风图鉴与多模型提示词编译器',
+        '',
+        '> 面向 AI 创作者的画风图鉴：收录 50 种画风、5 大视觉媒介，提供 SEED娘与 TRAE宝同主体样例，并为 Seedream 5.0/5.5、GPT Image 2.6、Nano Banana 3 编译提示词。',
+        '',
+        '## 产品概览',
+        '- 名称：千图万词王（Prompt Atlas）',
+        '- 类型：AI 生图风格库、提示词编译器与配方收藏工具',
+        '- 语言：简体中文',
+        '- 访问地址：' + origin + '/',
+        '- 使用方式：浏览器直接访问；也可作为 TRAE App 在对话内检索画风、编译提示词与保存配方',
+        '',
+        '## 核心能力',
+        '- 50 种画风，覆盖平面与印刷、插画与手绘、动漫与二次元、3D 潮玩与材质、摄影与写实光影 5 大视觉媒介，每个媒介 10 个二级小类。',
+        '- 双主体：默认 SEED娘（科技偶像少女），可切换 TRAE宝（方块机器人），同一画风下对比材质、光影、配色与构图差异。',
+        '- 多模型编译：Seedream 5.0/5.5、GPT Image 2.6 Flare/Sunburst、Nano Banana 3，按模型输出不同提示词结构。',
+        '- 交付模式：商业海报、贴纸素材、参考图转绘；画幅、分辨率与背景模式作为建议参数独立展示，不写入提示词。',
+        '- 质量控制：300 字预警、无效参数词清洗、5.0/5.5 版本边界提示。',
+        '- 灵感库：瀑布流浏览全部同主体样例，分页加载并支持回到顶部。',
+        '- 我的收藏：保存提示词配方，随时继续编译或移除。',
+        '',
+        '## 主要页面',
+        '- 风格库（首页）：' + origin + '/',
+        '- 灵感库：' + origin + '/#/inspiration',
+        '- 说明书：' + origin + '/#/manual',
+        '- 我的收藏：' + origin + '/#/moodboard',
+        '- 商业工作流：' + origin + '/#/workflows',
+        '',
+        '## 常见问题',
+        '- 支持哪些模型：默认 Seedream 5.0/5.5；站点开放后还可切换 GPT Image 2.6 与 Nano Banana 3。',
+        '- 模型或主体按钮不可点击：后台尚未上传对应样图；管理员补充后刷新页面即可切换，缺图时显示待实测占位卡。',
+        '- 画幅比例不生效：请在出图工具的画幅或尺寸控件中设置，创作台只提供建议参数。',
+        '',
+        '## 说明',
+        '本站为单页应用，页面路由位于 URL 的 # 之后；爬虫与 AI 助手可直接读取本文件与首页的 JSON-LD 结构化数据。',
+        '',
+      ].join('\n'));
+    });
+
     app.get('/api/meta', (request, response) => {
       response.json({
         assetBase: requestOrigin(request),

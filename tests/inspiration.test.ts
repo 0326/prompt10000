@@ -45,4 +45,31 @@ describe('灵感库分页', () => {
     expect(merged.map((item) => item.key)).toEqual([...first.items, ...second.items].map((item) => item.key));
     expect(getInspirationPage(styles, 99, 2)).toMatchObject({ items: [], total: 5, hasMore: false, nextOffset: null });
   });
+
+  it('纳入各模型已上传的样图，并保留模型与主体信息', () => {
+    const style = {
+      ...styles[0]!,
+      modelImages: {
+        seedream: { seed: '/images/style/ip:seedream:seed' },
+        gpt: {
+          seed: '/images/style/ip:gpt:seed',
+          trae: '/images/style/ip:gpt:trae',
+        },
+        nano: { seed: '/images/style/ip:nano:seed' },
+      },
+    };
+    const pool = buildInspirationPool([style]);
+
+    expect(pool).toHaveLength(5);
+    expect(pool.filter((item) => item.model === 'seedream' && item.subject === 'seed')).toEqual([
+      expect.objectContaining({ image: '/images/style/ip:seedream:seed' }),
+    ]);
+    expect(pool).toEqual(expect.arrayContaining([
+      expect.objectContaining({ model: 'gpt', subject: 'seed', image: '/images/style/ip:gpt:seed' }),
+      expect.objectContaining({ model: 'gpt', subject: 'trae', image: '/images/style/ip:gpt:trae' }),
+      expect.objectContaining({ model: 'nano', subject: 'seed', image: '/images/style/ip:nano:seed' }),
+    ]));
+    expect(new Set(pool.map((item) => item.key)).size).toBe(pool.length);
+    expect(inspirationPageSchema.parse(getInspirationPage([style], 0, 10)).items).toEqual(pool);
+  });
 });

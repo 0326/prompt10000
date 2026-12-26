@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { subjectPresetIdSchema } from './schema.js';
-import type { StyleItem, SubjectPresetId } from './types.js';
+import { modelKeySchema, subjectPresetIdSchema } from './schema.js';
+import type { ModelKey, StyleItem, SubjectPresetId } from './types.js';
 
 export const INSPIRATION_PAGE_SIZE = 12;
 export const INSPIRATION_MAX_PAGE_SIZE = 120;
@@ -8,6 +8,7 @@ export const INSPIRATION_MAX_PAGE_SIZE = 120;
 export interface InspirationItem {
   key: string;
   image: string;
+  model: ModelKey;
   subject: SubjectPresetId;
   style: Pick<StyleItem, 'id' | 'title' | 'subCategory' | 'tags' | 'favoriteCount'>;
 }
@@ -25,6 +26,7 @@ export const inspirationPageSchema = z.object({
   items: z.array(z.object({
     key: z.string(),
     image: z.string(),
+    model: modelKeySchema,
     subject: subjectPresetIdSchema,
     style: z.object({
       id: z.string(),
@@ -52,6 +54,9 @@ function shuffle<T>(list: T[], seed: number): T[] {
   return result;
 }
 
+const INSPIRATION_MODELS = ['seedream', 'gpt', 'nano'] as const;
+const INSPIRATION_SUBJECTS = ['seed', 'trae'] as const;
+
 export function buildInspirationPool(styles: StyleItem[]): InspirationItem[] {
   const pool = styles.flatMap((style): InspirationItem[] => {
     const summary = {
@@ -61,17 +66,22 @@ export function buildInspirationPool(styles: StyleItem[]): InspirationItem[] {
       tags: style.tags,
       favoriteCount: style.favoriteCount,
     };
-    const variants: InspirationItem[] = [];
-    if (style.ipImage) {
-      variants.push({ key: `${style.id}-seed`, style: summary, image: style.ipImage, subject: 'seed' });
+    const variants = new Map<string, InspirationItem>();
+    const addVariant = (model: ModelKey, subject: SubjectPresetId, image: string) => {
+      const key = `${style.id}-${model}-${subject}`;
+      variants.set(key, { key, style: summary, image, model, subject });
+    };
+
+    if (style.ipImage) addVariant('seedream', 'seed', style.ipImage);
+    addVariant('seedream', 'trae', `/assets/images/trae/${style.id}.webp`);
+
+    for (const model of INSPIRATION_MODELS) {
+      for (const subject of INSPIRATION_SUBJECTS) {
+        const image = style.modelImages?.[model]?.[subject];
+        if (image) addVariant(model, subject, image);
+      }
     }
-    variants.push({
-      key: `${style.id}-trae`,
-      style: summary,
-      image: `/assets/images/trae/${style.id}.webp`,
-      subject: 'trae',
-    });
-    return variants;
+    return [...variants.values()];
   });
   return shuffle(pool, 17);
 }

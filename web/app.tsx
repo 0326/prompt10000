@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { Header, type HeaderUser } from './components/Header.js';
 import { AssetBaseContext } from './asset.js';
 import { MoodboardPage } from './pages/MoodboardPage.js';
@@ -18,6 +18,66 @@ import type { GenerationRequest, CopyGenerationResult } from './generation.js';
 import type { InspirationPage as InspirationPageData } from '../shared/inspiration.js';
 import type { AnalyticsDashboard } from '../shared/analytics.js';
 import { AnalyticsPageViewTracker, trackAnalytics } from './analytics.js';
+
+const SITE_URL = 'https://wanciwang.traesite.cn';
+
+const ROUTE_METAS: { prefix: string; title: string; description: string }[] = [
+  {
+    prefix: '/inspiration',
+    title: '灵感库 · 50 种 AI 画风同主体样例 | 千图万词王',
+    description: '瀑布流浏览千图万词王的全部画风样例，支持 SEED娘与 TRAE宝双主体，点击即可进入创作台编译提示词。',
+  },
+  {
+    prefix: '/studio',
+    title: '创作台 · 多模型提示词编译 | 千图万词王',
+    description: '选择画风、主体、交付模式与目标模型，编译 Seedream 5.0/5.5、GPT Image 2.6 或 Nano Banana 3 提示词，并复制或收藏配方。',
+  },
+  {
+    prefix: '/manual',
+    title: '说明书 · 画风与提示词使用指南 | 千图万词王',
+    description: '从第一次出图到模型选择、提示词写法、海报贴纸转绘与常见问题，查看千图万词王的完整使用说明。',
+  },
+  {
+    prefix: '/moodboard',
+    title: '我的收藏 · 提示词配方 | 千图万词王',
+    description: '查看已保存的提示词配方，继续编译、复用或移除收藏。',
+  },
+  {
+    prefix: '/workflows',
+    title: '商业工作流 · 从画风实验到交付 | 千图万词王',
+    description: '查看经过真实项目验证的生图链路：IP 贴纸流水线、Riso 快闪主视觉与潮玩材质打样。',
+  },
+  {
+    prefix: '/admin',
+    title: '管理后台 | 千图万词王',
+    description: '管理画风、分类、模型样图与站点数据统计。',
+  },
+];
+
+function setMetaContent(selector: string, content: string): void {
+  document.querySelector<HTMLMetaElement>(selector)?.setAttribute('content', content);
+}
+
+function RouteMeta() {
+  const location = useLocation();
+
+  useEffect(() => {
+    const path = location.pathname;
+    const meta = ROUTE_METAS.find((entry) => path.startsWith(entry.prefix)) ?? {
+      title: '千图万词王 · AI 画风图鉴与多模型提示词编译器',
+      description: '50 种 AI 画风图鉴，支持 Seedream 5.0/5.5、GPT Image 2.6 与 Nano Banana 3 提示词编译；SEED娘与 TRAE宝同主体对比，一键复制可用提示词。',
+    };
+    document.title = meta.title;
+    setMetaContent('meta[name="description"]', meta.description);
+    setMetaContent('meta[property="og:title"]', meta.title);
+    setMetaContent('meta[property="og:description"]', meta.description);
+    setMetaContent('meta[property="og:url"]', path === '/' ? `${SITE_URL}/` : `${SITE_URL}/#${path}`);
+    setMetaContent('meta[name="twitter:title"]', meta.title);
+    setMetaContent('meta[name="twitter:description"]', meta.description);
+  }, [location.pathname]);
+
+  return null;
+}
 
 export interface AppProps {
   data: AppState;
@@ -109,6 +169,7 @@ export function App({
       <AssetBaseContext.Provider value={assetBase}>
       <HashRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <AnalyticsPageViewTracker />
+        <RouteMeta />
         <div className="min-h-screen bg-light-surface text-light-on-surface font-body">
           <Header
             searchQuery={searchQuery}
@@ -117,7 +178,7 @@ export function App({
             user={user}
           />
           <Routes>
-            <Route path="/inspiration" element={<InspirationPage onReadPage={onReadInspirationPage} />} />
+            <Route path="/inspiration" element={<InspirationPage onReadPage={onReadInspirationPage} onSelectModel={selection.onSelect} />} />
             <Route
               path="/"
               element={
