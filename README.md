@@ -1,116 +1,156 @@
-# 千图万词王 · Seedream 5.0 基准画风图鉴与编译器
+# 千图万词王 · AI 画风图鉴与多模型提示词编译器
 
-> **面向同一基准 IP 的控制变量视觉图鉴 + Seedream 5.0/5.5 结构化提示词编译器 + 商用交付工作台。**
+> **50 种画风 · 5 大视觉媒介 · SEED娘 / TRAE宝双主体 · Seedream / GPT Image / Nano Banana 多模型编译**
 
-**千图万词王**（`qiantu-wanciwang`）将温暖的美术馆纸感画布（`#F7F6F2`）与高饱和度科技品牌色结合，默认以「SEED娘（科技偶像少女）」为主体并支持切换「TRAE宝（方块机器人）」，帮助设计师在 5 大视觉媒介、50 个主流小类之间直观比较画风、材质、光影与情绪差异。
-
----
-
-## 核心特性
-
-### 1. 控制变量画风图鉴（`StyleGalleryPage`）
-
-- **双模式对照**：支持在 **「基准 IP 对照」**（全站锚定同一高辨识度 IP 形象，剥离主体干扰，纯粹对比画风、材质与构图贡献）与 **「商业成品案例」** 之间一键切换。
-- **两级交叉筛选**：5 大正交视觉媒介（平面与印刷、插画与手绘艺术、动漫与二次元、3D 潮玩与材质、摄影与写实光影）与 50 个二级小类联动过滤，另提供已配图、贴纸、文案海报能力捷径。
-- **同主体双画风对比**：任选两个画风，并排或滑动比较视觉样本与审美 DNA（材质、光影、色板、构图、5.0 边界）。
-- **方案 A 占位机制**：未提供真实样本的小类展示四色精细色板卡，并明确标注「待 Seedream 5.0 实测图」。
-- **全局检索与快捷复制**：支持 `⌘K` 搜索分类、画风、标题与标签，一键复制 5.0 参考图锁定 Prompt 或直达编译台。
-
-### 2. 三层渐进式 Seedream 编译台（`PromptWorkbenchPage`）
-
-- **交付与版本**：商业海报 / 贴纸素材 / 参考图转绘，默认 Seedream 5.0，可主动切换 5.5 增强能力。
-- **审美 DNA 可视化**：展示默认体裁材质、原生光源、四色色板、必保锚点与 Seedream 5.0 实测边界，并可一键拉取相近画风对比。
-- **核心输入与原味锁定**：编辑主体、精准文案；画风光影、配色、构图默认锁定，按需折叠覆写或恢复原味。
-- **安全编译输出**：语义段柔和染色，实时统计 300 字红线，自动清洗 `4K`、`16:9`、`masterpiece` 等无效词；画幅、分辨率与背景模式独立展示。
-- **TRAE 安全桥接**：选择 5.5 Alpha 后发送时，结构化重编为 5.0 纯白底指令，不再使用字符串替换。支持复制 Prompt、JSON 配方与收藏。
-
-### 3. 商业工作流与我的词库（`WorkflowChainsPage` & `MoodboardPage`）
-
-- **商业工作流**：沉淀经过真实项目验证的端到端生图链路（如 IP 模切贴纸流水线、Riso 快闪主视觉、潮玩材质打样等），一键载入编译台。
-- **我的词库**：持久化保存定制配方、交付模式、Seedream 版本与工程参数，兼容旧版 `alphaEnabled` / `characterLocked` 记录，随时回溯、二次编译或清理。
+**千图万词王**（`qiantu-wanciwang`）面向 AI 生图创作者，把「看图选风格」和「写提示词」合并成一件事：先在同主体样例中比较画风，再把主体、动作、场景、文案与光影编译成目标模型可直接使用的提示词，并收藏为可复用配方。
 
 ---
 
-## 品牌视觉与设计系统
+## 核心能力
 
-| 视觉维度             | 规范定义                                                                                                     |
-| :------------------- | :----------------------------------------------------------------------------------------------------------- |
-| **背景与纸感画布**   | 暖纸白 `#F7F6F2`（Surface）、纯白卡片 `#FFFFFF`（Container Lowest）、暖灰边框 `#E6E4DD`                      |
-| **品牌主色与辅助色** | 钴蓝 `#2D52EC`（Primary）、炭黑 `#14161C`（Ink Black）、珊瑚红 `#FF4136`、薄荷青 `#00C2B2`、琥珀黄 `#FF9E00` |
-| **字体栈**           | `Noto Sans SC`（中文标题与正文）+ `Inter`（英文技术标签）+ `JetBrains Mono`（`{ >_* }` 编译块与参数）        |
-| **布局与圆角**       | 1440px Swiss-Grid 最大宽度、24px 页边距、`6px–16px` 建筑感圆角与 `9999px` 筛选胶囊                           |
+### 1. 风格库（首页 `/`）
+
+- **50 种画风**：平面与印刷、插画与手绘艺术、动漫与二次元、3D 潮玩与材质、摄影与写实光影 5 大媒介，每个媒介 10 个二级小类。
+- **双主体切换**：默认「SEED娘（科技偶像少女）」，可切换「TRAE宝（方块机器人）」；切换后画风卡片、对比弹窗与创作台预览同步更新。
+- **多模型切换**：Seedream 5.0 / 5.5、GPT Image 2.6 Flare / Sunburst、Nano Banana 3，模型按钮带厂商标识；是否可点击由后台是否已上传对应模型样图动态决定。
+- **分类与排序**：一级分类 Tab + 二级小类联动筛选，支持「按时间」与「按收藏」两种排序；标题栏展示全站收藏数。
+- **同主体双画风对比**：任选两个画风，并排或滑动比较样例与审美 DNA（材质、光影、色板、构图）。
+- **卡片快捷操作**：一键复制当前模型提示词、收藏配方或进入创作台；缺图时展示「待实测」占位卡。
+- **全局检索**：`⌘K` 搜索分类、画风、标题与标签。
+
+### 2. 创作台（`/studio`、`/studio/:styleId`）
+
+- **交付模式**：商业海报、贴纸素材、参考图转绘。
+- **模型适配**：按 Seedream 5.0/5.5、GPT Image 2.6 或 Nano Banana 3 输出不同结构的提示词，并给出各自的画幅、尺寸、背景等建议参数。
+- **审美 DNA 可视化**：展示默认体裁材质、光源、四色色板、必保锚点与版本边界。
+- **原味锁定与覆写**：画风光影、配色、构图默认锁定，可按需展开覆写或恢复原味。
+- **安全编译**：语义分段染色，实时 300 字预警，自动清洗 `4K`、`16:9`、`masterpiece` 等无效词。
+- **输出与收藏**：复制 Prompt、复制 JSON 配方、收藏到我的词库；从灵感库或风格库进入时，返回按钮会回到对应来源。
+
+### 3. 灵感库（`/inspiration`）
+
+- 固定列分配的瀑布流布局，卡片宽高比与原图一致。
+- 基于后端 `offset + limit` 分页接口无限加载，总数读取接口 `total` 字段，无更多数据时显示「已经到底了」。
+- 预生成图片尺寸清单用于比例占位，配合骨架屏与淡入过渡，避免加载闪动。
+- 滚动到页面下方时显示「回到顶部」快捷按钮。
+
+### 4. 说明书（`/manual`）
+
+内置 8 个章节：本站介绍、第一次出图、TRAE Skill 调用、模型怎么选、Seedream、GPT Image、Nano Banana 3、海报贴纸转绘案例与常见问题。
+
+### 5. 我的收藏（`/moodboard`）
+
+持久化保存画风、模型版本、交付模式、主体与编译后的提示词，可继续编译或移除。
+
+### 6. 商业工作流（`/workflows`）
+
+沉淀 3 条经过真实项目验证的链路：IP 模切贴纸流水线、Riso 快闪主视觉、潮玩材质打样；每条链路可一键在创作台打开对应画风。
+
+### 7. 管理后台（`/admin`，仅管理员）
+
+- 数据统计：访问、搜索、模型/主体切换、复制、收藏等事件看板。
+- 画风与提示词：新增、编辑、删除画风，维护分类、标签、审美 DNA 与默认文案。
+- 模型管理：按 `模型 × 主体` 上传样图；图片存入数据库，前台按可用性自动放开模型切换。
+- 图片上传采用「一次性上传地址 + 原始字节直传」，避免 Base64 经 MCP JSON 传输触发 413。
+
+### 8. Agent Skill 与 MCP 工具
+
+在 TRAE 对话中可直接调用 `list_styles`、`get_style`、`compile_prompt`、`list_subjects`、`list_workflows`、`list_recipes`、`save_recipe`、`remove_recipe` 等工具完成检索、编译与收藏；管理员还可读写站点内容、模型配置、样图与统计数据。
 
 ---
 
-## Seedream 编译规范
+## 画风与主体
 
-- **自然句而非标签串**：先定体裁骨架，再描述画风材质、主体、构图光影与排除项。
-- **参数外置**：画幅、分辨率、透明底通过 `recommendedSettings` 返回，不写入 Prompt。
-- **版本边界**：5.0 默认纯白底贴纸、简短单行标题、≤ 3 轮参考重绘；5.5 专属 Alpha、密集小字与多轮像素级保持均有显式标记。
+| 一级分类 | 画风数 | 示例二级小类 |
+| :--- | ---: | :--- |
+| 平面与印刷 | 10 | 瑞士网格、Riso 孔版、构成主义海报、新粗野主义 |
+| 插画与手绘艺术 | 10 | 复古水彩、厚涂油画、彩色铅笔、铜版雕刻 |
+| 动漫与二次元 | 10 | 赛璐璐动画、90 年代 OVA、国潮动漫、Y2K 动漫 |
+| 3D 潮玩与材质 | 10 | 软陶微缩、羊毛毡定格、磨砂亚克力、PVC 盲盒 |
+| 摄影与写实光影 | 10 | 胶片摄影、鱼眼 Lomo、热成像、棚拍产品图 |
+
+**主体预设**：`seed`（默认，官方）与 `trae`（可切换）对外开放；`kitty`、`hajimi` 的预设数据保留，但不在界面中开放选择。
+
+---
+
+## 提示词编译规范
+
+- **自然句而非标签串**：先定体裁骨架，再描述画风材质、主体、动作场景、构图光影与排除项。
+- **参数外置**：画幅、分辨率、透明底与背景模式通过 `recommendedSettings` 返回，不写入 Prompt。
+- **版本边界**：Seedream 5.0 默认纯白底贴纸、简短单行标题、≤ 3 轮参考重绘；5.5 专属 Alpha、密集小字与多轮像素级保持均有显式标记。
 - **长度与清洗**：无效参数词自动过滤，完整结果超过 300 中文字符触发柔和预警。
-- **向后兼容**：旧词库记录自动推断交付模式并补齐 Seedream 5.0 版本字段。
+- **向后兼容**：旧词库记录自动推断交付模式并补齐模型版本字段。
 
-详细模板见 [docs/seedream.md](docs/seedream.md)，GPT Image 适配见 [docs/gpt-image-adaptation.md](docs/gpt-image-adaptation.md)，Nano Banana 3 最新规范见 [docs/nano-banana-3.md](docs/nano-banana-3.md)，完整产品与技术方案见 [docs/seedream-v2-tech-design.md](docs/seedream-v2-tech-design.md)。
+各模型细则见 [Seedream 规范](docs/seedream.md)、[GPT Image 适配](docs/gpt-image-adaptation.md)、[Nano Banana 3 规范](docs/nano-banana-3.md)，完整产品方案见 [PRD](docs/prd.md) 与 [技术设计](docs/seedream-v2-tech-design.md)。
 
 ---
 
-## 技术栈与目录结构
+## 技术架构
 
-本项目基于 **React 18 + TypeScript + Tailwind CSS + Zod** 构建，并作为标准 **Trae App / MCP App** 运行于 `@byted-trae/trae-app-kit` 与 `@modelcontextprotocol/ext-apps` 之上：
+前端为 **React 18 + TypeScript + Tailwind CSS + React Router（HashRouter）**，校验层使用 **Zod**；应用基于 `@byted-trae/trae-app-kit` 与 `@modelcontextprotocol/ext-apps` 同时运行在 Web 与 TRAE App / MCP App 环境。站点内容、样图与统计事件存放在托管数据库（PostgreSQL，经 REST 访问），图片通过公开路由 `/images/:styleId/:kind` 输出。
 
 ```text
 .
-├── prd.md                    # 产品与技术方案文档（PRD）
-├── package.json              # 依赖与构建脚本
-├── tailwind.config.js        # 品牌设计 Token 配置
-├── trae-app.json             # Trae App 应用元信息
-├── web/                      # 前端视图层（React + React Router）
-│   ├── app.tsx               # 应用主入口与路由配置
-│   ├── components/           # 公共组件（Header 等）
-│   ├── pages/                # 四大核心页面（灵感库、编译台、工作流、我的词库）
-│   └── assets/               # 本地化画风样本与品牌图标资源
-├── server/                   # 服务端与 MCP 工具层
-│   └── main.ts               # defineApp 服务逻辑、状态持久化与 Schema 校验
-├── shared/                   # 前后端共享层
-│   ├── catalog.ts            # 画风图鉴数据、工作流链路与 Prompt 编译引擎
-│   ├── schema.ts             # Zod 状态与入参校验模型
-│   └── types.ts              # TypeScript 类型定义
-├── styles/                   # Tailwind 样式源文件
-├── scripts/                  # 构建与 CSS 内联辅助脚本
-├── skills/                   # Agent Skill 定义（qiantu-wanciwang）
-└── package/                  # 插件与 MCP 能力清单
+├── docs/                    # PRD、Seedream / GPT Image / Nano Banana 规范
+├── package/                 # 插件与 MCP 能力清单、Skill 定义
+├── plugin/                  # 本地打包产物（构建生成，已忽略）
+├── scripts/                 # CSS 内联、图片比例清单等构建辅助
+├── server/                  # 服务端与 MCP 工具层
+│   ├── main.ts              # defineApp、工具、路由与内容读写
+│   ├── content.ts           # 站点内容存取
+│   ├── database.ts          # 托管数据库 REST 客户端
+│   ├── analytics.ts         # 埋点与统计看板
+│   └── origin.ts            # 请求来源推导
+├── shared/                  # 前后端共享
+│   ├── catalog.ts           # 画风数据、主体预设、工作流与 Seedream 编译
+│   ├── gpt-image.ts         # GPT Image 编译
+│   ├── nano-banana.ts       # Nano Banana 编译
+│   ├── image-models.ts      # 模型家族、版本与可用性
+│   ├── image-ratios.ts      # 灵感库图片尺寸清单
+│   ├── inspiration.ts       # 灵感库分页
+│   ├── analytics.ts         # 统计事件与看板类型
+│   ├── schema.ts            # Zod 状态与入参校验
+│   └── types.ts             # TypeScript 类型
+├── styles/                  # Tailwind 源样式
+├── tests/                   # Vitest 测试
+├── web/                     # 前端
+│   ├── app.tsx              # 路由、全局状态与按路由 SEO 标题
+│   ├── main.ts              # 挂载、数据读写与端内桥接
+│   ├── pages/               # 风格库、灵感库、创作台、说明书、收藏、后台
+│   ├── components/          # Header、模型切换、对比弹窗、预览等
+│   ├── manual/              # 说明书章节与案例
+│   └── assets/              # 画风图片、字体与 favicon / 分享图
+├── skills/                  # Agent Skill 源文件
+├── trae-app.json            # 本地应用元信息
+├── trae-app.release.json    # 发布资料
+└── trae-app.structure.json  # 工程结构与构建入口声明
 ```
 
 ---
 
-## 快速开始
+## 本地开发
 
-### 环境要求
-
-- **Node.js** `>= 20`
-
-### 安装依赖
+环境要求：**Node.js >= 20**。
 
 ```bash
 npm install
-```
 
-### 常用开发与构建命令
-
-```bash
 # 编译 Tailwind CSS 并内联样式
 npm run styles
 
-# 代码规范检查（ESLint，零警告要求）
+# 代码规范检查
 npm run lint
 
 # TypeScript 类型检查
 npm run typecheck
 
-# 完整检查（Lint + Typecheck + trae-app check）
+# 单元测试（Vitest）
+npm test
+
+# 完整检查（Lint + Typecheck + Test + trae-app check）
 npm run check
 
-# 生产构建（Lint + Typecheck + trae-app build）
+# 生产构建（Lint + Typecheck + Test + trae-app build）
 npm run build
 
 # 启动生产服务
@@ -119,10 +159,20 @@ npm start
 
 ---
 
-## 协议
+## SEO / GEO 与分享信息
 
-本项目遵循 [Apache-2.0](file:///Users/liquanfeng/Desktop/prompt10000/package.json) 开源协议。
+- **静态 head**：`web/index.html` 提供标题、描述、关键词、canonical、Open Graph、Twitter Card、`theme-color`、manifest 与 JSON-LD（WebSite、SoftwareApplication、FAQPage）。
+- **按路由标题**：`web/app.tsx` 的 `RouteMeta` 会在风格库、灵感库、创作台、说明书、收藏、工作流与后台之间同步更新 `document.title`、描述与 OG 标题。
+- **站点图标**：`web/assets/icons/` 下包含 `favicon.ico`、32px PNG、`apple-touch-icon.png` 与 1200×630 分享图 `og-cover.jpg`。
+- **爬虫入口**：服务端提供 `/robots.txt`、`/sitemap.xml` 与面向 AI 助手的 `/llms.txt`，均按请求域名动态生成绝对地址。
+- **域名变更**：canonical、OG 与 JSON-LD 中的 `https://wanciwang.traesite.cn` 需与部署域名保持一致。
 
 ---
 
-_Last reviewed: 2026-12-12_
+## 协议
+
+本项目遵循 [Apache-2.0](package.json) 协议。
+
+---
+
+_Last reviewed: 2026-12-13_
