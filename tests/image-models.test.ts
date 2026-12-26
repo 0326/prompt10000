@@ -4,6 +4,7 @@ import { getAvailableImageModels, getConfiguredImageModel, NANO_BANANA_MODEL_IDS
 import { getRecipeModelVersion, parseStoredState, recipeInputSchema, siteContentSchema } from '../shared/schema.js';
 import type { ImageModelConfig, PromptInput } from '../shared/types.js';
 import { createRecipeInput } from '../web/generation.js';
+import { pickImageModelFamily } from '../web/image-model-availability.js';
 
 const catalog = { categories: CATEGORY_OPTIONS, styles: STYLE_ITEMS };
 const gpt: ImageModelConfig = {
@@ -20,6 +21,14 @@ const seedream: ImageModelConfig = {
 };
 
 describe('模型展示配置', () => {
+  it('默认优先选中 GPT Image，其次 Seedream', () => {
+    const options = getAvailableImageModels([seedream, gpt]);
+    expect(pickImageModelFamily(options)?.model).toBe('gpt');
+    expect(pickImageModelFamily(options, 'seedream')?.model).toBe('seedream');
+    // gpt 未配置时回落到 Seedream
+    expect(pickImageModelFamily(getAvailableImageModels([seedream]))?.model).toBe('seedream');
+  });
+
   it('兼容旧内容并默认只展示 Seedream', () => {
     const content = siteContentSchema.parse(catalog);
     const models = getAvailableImageModels(content.imageModels);

@@ -39,13 +39,19 @@ function useColumnCount(): number {
 }
 
 function CardSkeleton() {
+  const asset = useAsset();
   return (
     <span
       aria-hidden="true"
       className="absolute inset-0 flex items-center justify-center bg-light-surface-container-low"
     >
-      <span className="absolute inset-0 animate-pulse bg-gradient-to-br from-black/[0.04] via-black/[0.07] to-black/[0.04]" />
-      <span className="relative h-1.5 w-1.5 animate-pulse rounded-full bg-light-on-surface-variant/40" />
+      <span className="absolute inset-0 animate-pulse bg-gradient-to-br from-black/[0.03] via-black/[0.06] to-black/[0.03]" />
+      <img
+        src={asset("/assets/icons/brand-loading.svg")}
+        alt=""
+        aria-hidden="true"
+        className="brand-loading-mark relative h-10 w-10 object-contain sm:h-12 sm:w-12"
+      />
     </span>
   );
 }
@@ -73,7 +79,13 @@ function FeedCard({ item, onOpen }: { item: FeedItem; onOpen: () => void }) {
       >
         {!loaded &&
           !failed &&
-          (ratio ? <CardSkeleton /> : <div className="aspect-[3/4] w-full" />)}
+          (ratio ? (
+            <CardSkeleton />
+          ) : (
+            <div className="relative aspect-[3/4] w-full">
+              <CardSkeleton />
+            </div>
+          ))}
         {failed ? (
           <div className="flex aspect-[3/4] w-full items-center justify-center bg-light-surface-container-low px-3 text-center font-label type-caption text-light-on-surface-variant">
             {item.style.subCategory}

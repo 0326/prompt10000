@@ -10,7 +10,7 @@ import { WorkflowChainsPage } from './pages/WorkflowChainsPage.js';
 import { AdminPage } from './pages/AdminPage.js';
 import { ManualPage } from './pages/ManualPage.js';
 import { ContentContext, type StyleImageKind } from './content.js';
-import { getDisabledImageModels, getSelectableImageModels } from './image-model-availability.js';
+import { getDisabledImageModels, getSelectableImageModels, pickImageModelFamily } from './image-model-availability.js';
 import type { ImageModelSelection } from './components/ModelSwitcher.js';
 import type { DeliverableMode, ImageModelTarget, ModelKey, SiteContent } from '../shared/types.js';
 import { getRecipeModelVersion, resolveDeliverableMode, type AppState, type ContentPatchValue, type RecipeInput } from '../shared/schema.js';
@@ -119,9 +119,7 @@ export function App({
   const [modelVersions, setModelVersions] = useState<Partial<Record<ModelKey, string>>>({});
   const options = getSelectableImageModels(content.imageModels, content.styles);
   const disabledModels = getDisabledImageModels(content.imageModels, content.styles, options.map((entry) => entry.model));
-  const family = options.find((entry) => entry.model === modelFamily)
-    ?? options.find((entry) => entry.model === 'seedream')
-    ?? options[0]!;
+  const family = pickImageModelFamily(options, modelFamily)!;
   const selection: ImageModelSelection = {
     options,
     disabledModels,

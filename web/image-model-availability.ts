@@ -1,6 +1,7 @@
 import { ENABLED_SUBJECT_PRESET_IDS, staticModelPreviewImage } from '../shared/catalog.js';
 import { getAvailableImageModels } from '../shared/image-models.js';
 import type { ImageModelConfig, ModelKey, StyleItem } from '../shared/types.js';
+import type { AvailableImageModel } from '../shared/image-models.js';
 
 export const NO_MODEL_SAMPLES_LABEL = '暂无样图';
 
@@ -21,6 +22,19 @@ export function hasModelSamples(model: ModelKey, styles: readonly StyleItem[]): 
 
 function configuredModels(configuration?: readonly ImageModelConfig[]) {
   return getAvailableImageModels(configuration);
+}
+
+/** 默认优先 GPT Image，其次 Seedream，最后回落到第一个可选项。 */
+export function pickImageModelFamily(
+  options: readonly AvailableImageModel[],
+  requested?: ModelKey,
+): AvailableImageModel | undefined {
+  return (
+    options.find((entry) => entry.model === requested) ??
+    options.find((entry) => entry.model === 'gpt') ??
+    options.find((entry) => entry.model === 'seedream') ??
+    options[0]
+  );
 }
 
 export function getSelectableImageModels(
