@@ -15,6 +15,7 @@ import type {
 } from "./types.js";
 import { compileGptImage } from "./gpt-image.js";
 import { compileNanoBanana } from "./nano-banana.js";
+import { IMAGE_RATIOS } from "./image-ratios.js";
 
 export const CATEGORY_OPTIONS: CategoryOption[] = [
   {
@@ -1001,13 +1002,28 @@ export function sortStyleItems<T extends Pick<StyleItem, "id" | "sortOrder" | "f
 
 export const STYLE_ITEMS: StyleItem[] = sortStyleItems(STYLE_SEEDS.map(defineStyle));
 
+export function staticModelPreviewImage(
+  styleId: string,
+  model: ModelKey,
+  subject: SubjectPresetId,
+): string | null {
+  if (model !== "nano") return null;
+  const path =
+    subject === "seed"
+      ? `/assets/images/nano/${styleId}.webp`
+      : `/assets/images/nano/${subject}/${styleId}.webp`;
+  return IMAGE_RATIOS[path] ? path : null;
+}
+
 export function withModelPreviewImage(
   style: StyleItem,
   model?: ModelKey,
   subject?: SubjectPresetId,
 ): StyleItem {
   if (!model) return style;
-  const image = style.modelImages?.[model]?.[subject ?? "seed"];
+  const target = subject ?? "seed";
+  const image =
+    style.modelImages?.[model]?.[target] ?? staticModelPreviewImage(style.id, model, target);
   return image ? { ...style, ipImage: image } : { ...style, ipImage: null };
 }
 
@@ -1020,6 +1036,58 @@ export function withSubjectPreviewImage(
     ...style,
     ipImage: `/assets/images/trae/${style.id}.webp`,
   };
+}
+
+export const SUBJECT_FILTER_ALL = "all" as const;
+export type SubjectFilterId = SubjectPresetId | typeof SUBJECT_FILTER_ALL;
+
+function hashStyleKey(value: string): number {
+  let hash = 0;
+  for (let index = 0; index < value.length; index += 1) {
+    hash = (hash * 31 + value.charCodeAt(index)) >>> 0;
+  }
+  return hash;
+}
+
+/** Resolve the concrete preview image for one subject without falling back to another subject. */
+export function styleSubjectImage(
+  style: StyleItem,
+  model: ModelKey | undefined,
+  subject: SubjectPresetId,
+): string | null {
+  if (model) {
+    return (
+      style.modelImages?.[model]?.[subject] ??
+      staticModelPreviewImage(style.id, model, subject)
+    );
+  }
+  if (subject === "trae") {
+    const path = `/assets/images/trae/${style.id}.webp`;
+    return IMAGE_RATIOS[path] ? path : null;
+  }
+  return style.ipImage;
+}
+
+/**
+ * Pick the subject shown on a card. `all` distributes styles across the enabled subjects,
+ * and only ever picks a subject that actually has a preview image for the current model.
+ */
+export function resolveStyleSubjectId(
+  style: StyleItem,
+  model: ModelKey | undefined,
+  selection: SubjectFilterId,
+): SubjectPresetId {
+  if (selection !== SUBJECT_FILTER_ALL) return selection;
+  const candidates = ENABLED_SUBJECT_PRESET_IDS.filter((id) =>
+    Boolean(styleSubjectImage(style, model, id)),
+  );
+  if (candidates.length === 0) return DEFAULT_SUBJECT_PRESET_ID;
+  if (candidates.length === 1) return candidates[0];
+  return candidates[hashStyleKey(style.id) % candidates.length];
+}
+
+export function getSubjectShortLabel(subjectPresetId: SubjectPresetId): string {
+  return subjectPresetId === "trae" ? "TRAE宝" : "SEED娘";
 }
 
 export const DEFAULT_ACTION_AND_EXPRESSION =

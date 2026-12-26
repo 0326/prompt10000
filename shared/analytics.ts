@@ -24,7 +24,7 @@ export const analyticsEventInputSchema = z.object({
   styleId: z.string().min(1).max(64).optional(),
   relatedStyleId: z.string().min(1).max(64).optional(),
   model: z.enum(['seedream', 'gpt', 'nano']).optional(),
-  subjectPresetId: z.enum(['seed', 'trae', 'kitty', 'hajimi']).optional(),
+  subjectPresetId: z.enum(['seed', 'trae', 'kitty', 'hajimi', 'all']).optional(),
   source: z.enum(['gallery', 'studio', 'inspiration', 'navigation', 'search']).optional(),
   result: z.enum(['copied', 'manual', 'failed', 'success']).optional(),
 }).strict();

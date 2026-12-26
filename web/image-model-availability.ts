@@ -1,3 +1,4 @@
+import { ENABLED_SUBJECT_PRESET_IDS, staticModelPreviewImage } from '../shared/catalog.js';
 import { getAvailableImageModels } from '../shared/image-models.js';
 import type { ImageModelConfig, ModelKey, StyleItem } from '../shared/types.js';
 
@@ -5,7 +6,10 @@ export const NO_MODEL_SAMPLES_LABEL = '暂无样图';
 
 function hasModelImageForAnySubject(style: StyleItem, model: ModelKey): boolean {
   const bySubject = style.modelImages?.[model];
-  return Boolean(bySubject && Object.values(bySubject).some(Boolean));
+  if (bySubject && Object.values(bySubject).some(Boolean)) return true;
+  return ENABLED_SUBJECT_PRESET_IDS.some((subject) =>
+    Boolean(staticModelPreviewImage(style.id, model, subject)),
+  );
 }
 
 export function hasModelSamples(model: ModelKey, styles: readonly StyleItem[]): boolean {

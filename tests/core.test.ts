@@ -7,11 +7,14 @@ import {
   DEFAULT_TRAE_SCENE_AND_PROPS,
   STYLE_ITEMS,
   SUBJECT_PRESETS,
+  SUBJECT_FILTER_ALL,
   compilePrompt,
   getEnabledSubjectPreset,
   getSubjectPreset,
   isSubjectPresetEnabled,
+  resolveStyleSubjectId,
   sortStyleItems,
+  styleSubjectImage,
   withModelPreviewImage,
   withSubjectPreviewImage,
 } from "../shared/catalog.js";
@@ -173,15 +176,16 @@ describe("模型样图驱动可选状态", () => {
     },
   ];
 
-  it("未上传样图的模型标记为不可选", () => {
+  it("未上传样图的模型标记为不可选，内置静态样图的模型可选", () => {
     const styles = STYLE_ITEMS;
     expect(hasModelSamples("seedream", styles)).toBe(true);
     expect(hasModelSamples("gpt", styles)).toBe(false);
-    expect(hasModelSamples("nano", styles)).toBe(false);
+    // nano banana 样图以静态资源内置，无需后台上传即可选
+    expect(hasModelSamples("nano", styles)).toBe(true);
 
     const selectable = getSelectableImageModels(config, styles);
-    expect(selectable.map((entry) => entry.model)).toEqual(["seedream"]);
-    expect(getDisabledImageModels(config, styles, selectable.map((entry) => entry.model))).toEqual(["gpt", "nano"]);
+    expect(selectable.map((entry) => entry.model)).toEqual(["seedream", "nano"]);
+    expect(getDisabledImageModels(config, styles, selectable.map((entry) => entry.model))).toEqual(["gpt"]);
   });
 
   it("后台上传样图后模型自动变为可选并按主体切换预览图", () => {
@@ -206,6 +210,17 @@ describe("模型样图驱动可选状态", () => {
     // 未上传对应主体样图时清空预览，前台展示占位卡
     expect(withModelPreviewImage(styles[0]!, "gpt", "trae").ipImage).toBeNull();
     expect(withModelPreviewImage(styles[0]!, "seedream", "seed").ipImage).toBeNull();
+    // nano banana 静态样图回退：数据库无记录时使用内置静态资源，seed 与 trae 各自独立
+    expect(withModelPreviewImage(STYLE_ITEMS[1]!, "nano", "seed").ipImage).toBe(
+      `/assets/images/nano/${STYLE_ITEMS[1]!.id}.webp`,
+    );
+    expect(withModelPreviewImage(STYLE_ITEMS[1]!, "nano", "trae").ipImage).toBe(
+      `/assets/images/nano/trae/${STYLE_ITEMS[1]!.id}.webp`,
+    );
+    const withoutTraeNano = STYLE_ITEMS.find(
+      (item) => !styleSubjectImage(item, "nano", "trae"),
+    )!;
+    expect(withModelPreviewImage(withoutTraeNano, "nano", "trae").ipImage).toBeNull();
   });
 });
 
@@ -230,6 +245,46 @@ describe("主体开放策略", () => {
     expect(withSubjectPreviewImage(uploaded, "seed")).toBe(uploaded);
     expect(withSubjectPreviewImage(uploaded, "trae").ipImage).toBe(
       "/assets/images/trae/riso-overprint.webp",
+    );
+  });
+
+  it("「全部」主体按画风分散到已开放主体，且只选中已有样图的主体", () => {
+    const both = STYLE_ITEMS.filter(
+      (item) =>
+        styleSubjectImage(item, undefined, "seed") &&
+        styleSubjectImage(item, undefined, "trae"),
+    );
+    expect(both.length).toBeGreaterThan(1);
+
+    const picked = new Set(
+      both.map((item) => resolveStyleSubjectId(item, undefined, SUBJECT_FILTER_ALL)),
+    );
+    expect(picked).toEqual(new Set(["seed", "trae"]));
+
+    // 同一画风每次解析结果稳定，避免刷新后卡片主角跳动
+    expect(resolveStyleSubjectId(both[0]!, undefined, SUBJECT_FILTER_ALL)).toBe(
+      resolveStyleSubjectId(both[0]!, undefined, SUBJECT_FILTER_ALL),
+    );
+
+    // 单一主体时保持用户选择，不做混合
+    expect(resolveStyleSubjectId(both[0]!, undefined, "trae")).toBe("trae");
+    expect(resolveStyleSubjectId(both[0]!, undefined, "seed")).toBe("seed");
+  });
+
+  it("模型只有单一主体样图时「全部」回落到该主体，不产生占位卡", () => {
+    const seedOnly = STYLE_ITEMS.find(
+      (item) =>
+        styleSubjectImage(item, "nano", "seed") && !styleSubjectImage(item, "nano", "trae"),
+    )!;
+    expect(seedOnly).toBeDefined();
+    expect(resolveStyleSubjectId(seedOnly, "nano", SUBJECT_FILTER_ALL)).toBe("seed");
+  });
+
+  it("nano 的 TRAE 主体静态样图同样可被识别", () => {
+    const traeNano = STYLE_ITEMS.filter((item) => styleSubjectImage(item, "nano", "trae"));
+    expect(traeNano.length).toBeGreaterThan(0);
+    expect(styleSubjectImage(traeNano[0]!, "nano", "trae")).toBe(
+      `/assets/images/nano/trae/${traeNano[0]!.id}.webp`,
     );
   });
 
