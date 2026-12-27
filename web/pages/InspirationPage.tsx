@@ -80,7 +80,7 @@ function FeedCard({ item, onOpen }: { item: FeedItem; onOpen: () => void }) {
         )}
         <img
           src={asset(item.image)}
-          alt={`${item.style.subCategory}，${item.subject === "trae" ? "TRAE宝" : "SEED娘"}样例`}
+          alt={`${item.style.subCategory}，${item.subject === "other" ? "其他" : item.subject === "trae" ? "TRAE宝" : "SEED娘"}样例`}
           loading="lazy"
           decoding="async"
           onLoad={() => setLoaded(true)}
@@ -117,7 +117,7 @@ function FeedCard({ item, onOpen }: { item: FeedItem; onOpen: () => void }) {
 
 export function InspirationPage({ onReadPage, onSelectModel }: {
   onReadPage: (offset: number, limit: number) => Promise<InspirationPageData>;
-  onSelectModel: (model: ModelKey) => void;
+  onSelectModel: (model: ModelKey, version?: string) => void;
 }) {
   const [items, setItems] = useState<InspirationItem[]>([]);
   const [total, setTotal] = useState<number | null>(null);
@@ -210,7 +210,7 @@ export function InspirationPage({ onReadPage, onSelectModel }: {
 
   function handleOpenStyle(item: FeedItem) {
     rememberScroll("/inspiration", items.length);
-    onSelectModel(item.model);
+    onSelectModel(item.model, item.subject === "other" ? "gpt-image-2.6-flare" : undefined);
     trackAnalytics({
       eventName: "inspiration_open",
       path: "/inspiration",

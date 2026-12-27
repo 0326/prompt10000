@@ -1,5 +1,6 @@
+import { BUILTIN_IMAGE_MODELS } from '../shared/image-models.js';
 import { randomUUID } from 'node:crypto';
-import { ANCHOR_SUBJECT, CATEGORY_OPTIONS, STYLE_ITEMS, sortStyleItems } from '../shared/catalog.js';
+import { ANCHOR_SUBJECT, CATEGORY_OPTIONS, OTHER_STYLES, isOtherStyle, ALL_STYLES, sortStyleItems } from '../shared/catalog.js';
 import { parseStoredState, siteContentSchema, type ContentPatchValue, type SiteContentValue } from '../shared/schema.js';
 import type { ModelKey, SiteContent, SubjectPresetId } from '../shared/types.js';
 import { databaseConfigured, databaseFetch } from './database.js';
@@ -63,7 +64,8 @@ export async function consumeImageUploadSession(token: string): Promise<ImageUpl
 
 const DEFAULT_CONTENT = siteContentSchema.parse({
   categories: CATEGORY_OPTIONS,
-  styles: STYLE_ITEMS,
+  styles: ALL_STYLES,
+  imageModels: BUILTIN_IMAGE_MODELS,
 });
 
 export function withCurrentDefaultSubject(content: SiteContent): SiteContent {
@@ -71,7 +73,7 @@ export function withCurrentDefaultSubject(content: SiteContent): SiteContent {
     ...content,
     styles: content.styles.map((style) => ({
       ...style,
-      defaultSubject: ANCHOR_SUBJECT,
+      defaultSubject: isOtherStyle(style) ? style.defaultSubject : ANCHOR_SUBJECT,
     })),
   };
 }
@@ -82,7 +84,7 @@ interface ImageKey {
   updated_at: string;
 }
 
-const BUILTIN_STYLE_MAP = new Map(STYLE_ITEMS.map((style) => [style.id, style]));
+const BUILTIN_STYLE_MAP = new Map(ALL_STYLES.map((style) => [style.id, style]));
 
 function hydrateLegacyContent(raw: unknown): unknown {
   if (!raw || typeof raw !== 'object' || !Array.isArray((raw as { styles?: unknown[] }).styles)) {
@@ -139,6 +141,14 @@ export async function readRawContent(): Promise<SiteContent> {
   const content = rows[0]
     ? siteContentSchema.parse(hydrateLegacyContent(rows[0].payload))
     : DEFAULT_CONTENT;
+  // Upgrade pre-import catalogs once, preserving explicitly configured models.
+  if (!content.styles.some(isOtherStyle)) {
+    const additions = OTHER_STYLES.filter((item) =>
+      content.categories.some((category) => category.id === item.category) &&
+      !content.styles.some((style) => style.id === item.id));
+    content.styles = [...additions, ...content.styles].map((style, i) => ({ ...style, sortOrder: i + 1 }));
+  }
+  content.imageModels ??= BUILTIN_IMAGE_MODELS;
   return withCurrentDefaultSubject(content);
 }
 
@@ -196,7 +206,7 @@ export async function readContent(): Promise<SiteContent> {
     styles: sortStyleItems(content.styles.map((style) => ({
       ...style,
       favoriteCount: favoriteCounts[style.id] ?? 0,
-      modelImages: modelImageMap.get(style.id),
+      modelImages: isOtherStyle(style) ? style.modelImages : modelImageMap.get(style.id),
       ipImage: imageMap.get(`${style.id}:ip`) ?? style.ipImage,
       caseImage: imageMap.get(`${style.id}:case`) ?? style.caseImage,
     }))),
@@ -240,7 +250,7 @@ export async function saveContentPatch(patch: ContentPatchValue): Promise<SiteCo
     .concat([...updated.values()])
     .map((style) => ({
       ...style,
-      defaultSubject: ANCHOR_SUBJECT,
+      defaultSubject: isOtherStyle(style) ? style.defaultSubject : ANCHOR_SUBJECT,
       favoriteCount: 0,
       ipImage: current.styles.find((item) => item.id === style.id)?.ipImage ?? null,
       caseImage: current.styles.find((item) => item.id === style.id)?.caseImage ?? null,
@@ -272,7 +282,7 @@ export async function saveContent(input: SiteContentValue): Promise<SiteContent>
     imageModels: input.imageModels ?? current.imageModels,
     styles: input.styles.map((style) => ({
       ...style,
-      defaultSubject: ANCHOR_SUBJECT,
+      defaultSubject: isOtherStyle(style) ? style.defaultSubject : ANCHOR_SUBJECT,
       favoriteCount: 0,
       ipImage: currentStyles.get(style.id)?.ipImage ?? null,
       caseImage: currentStyles.get(style.id)?.caseImage ?? null,

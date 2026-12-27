@@ -15,6 +15,8 @@ import type {
 } from "./types.js";
 import { compileGptImage } from "./gpt-image.js";
 import { compileNanoBanana } from "./nano-banana.js";
+import { FLARE_SEEDS } from "./flare-styles.js";
+import { GPT_IMAGE_MODEL_IDS } from "./image-models.js";
 import { IMAGE_RATIOS } from "./image-ratios.js";
 
 export const CATEGORY_OPTIONS: CategoryOption[] = [
@@ -1002,6 +1004,33 @@ export function sortStyleItems<T extends Pick<StyleItem, "id" | "sortOrder" | "f
 
 export const STYLE_ITEMS: StyleItem[] = sortStyleItems(STYLE_SEEDS.map(defineStyle));
 
+export const OTHER_STYLES: StyleItem[] = FLARE_SEEDS.map((seed, index) => {
+  const item = defineStyle({
+    ...seed, sortOrder: index, genre: seed.subCategory + "主题插画",
+    ratio: seed.ratio === "4:3" ? "4:3" : "3:4",
+  });
+  return {
+    ...item, ipImage: null, defaultSubject: seed.subject,
+    modelImages: { gpt: { other: `/assets/images/flare/${seed.id}.webp` } },
+    kernel: { ...item.kernel, exclusions: seed.avoid + "，不添加水印或无关文字" },
+  };
+});
+
+export const ALL_STYLES = [...OTHER_STYLES, ...STYLE_ITEMS].map((style, index) => ({
+  ...style, sortOrder: index + 1,
+}));
+
+export function isOtherStyle(style: StyleItem): boolean {
+  return Boolean(style.modelImages?.gpt?.other);
+}
+
+export function matchesGallery(style: StyleItem, version: string, filter: SubjectFilterId) {
+  if (isOtherStyle(style)) {
+    return version === GPT_IMAGE_MODEL_IDS[0] && (filter === "all" || filter === "other");
+  }
+  return filter !== "other";
+}
+
 export function staticModelPreviewImage(
   styleId: string,
   model: ModelKey,
@@ -1077,6 +1106,7 @@ export function resolveStyleSubjectId(
   model: ModelKey | undefined,
   selection: SubjectFilterId,
 ): SubjectPresetId {
+  if (isOtherStyle(style)) return "other";
   if (selection !== SUBJECT_FILTER_ALL) return selection;
   const candidates = ENABLED_SUBJECT_PRESET_IDS.filter((id) =>
     Boolean(styleSubjectImage(style, model, id)),
@@ -1087,6 +1117,7 @@ export function resolveStyleSubjectId(
 }
 
 export function getSubjectShortLabel(subjectPresetId: SubjectPresetId): string {
+  if (subjectPresetId === "other") return "其他";
   return subjectPresetId === "trae" ? "TRAE宝" : "SEED娘";
 }
 
@@ -1153,8 +1184,8 @@ export function compilePrompt(input: CompilePromptInput): CompilePromptOutput {
     return compileGptImage(
       input,
       getSubjectPreset(input.subjectPresetId),
-      getDefaultActionAndExpression(input.subjectPresetId),
-      getDefaultSceneAndProps(input.subjectPresetId),
+      isOtherStyle(input.style) ? input.style.kernel.actionAndExpression : getDefaultActionAndExpression(input.subjectPresetId),
+      isOtherStyle(input.style) ? input.style.kernel.sceneAndProps : getDefaultSceneAndProps(input.subjectPresetId),
     );
   }
   if (input.model === "nano") {

@@ -7,6 +7,7 @@ import {
   DEFAULT_ACTION_AND_EXPRESSION,
   DEFAULT_TRAE_SCENE_AND_PROPS,
   DEFAULT_SUBJECT_PRESET_ID,
+  isOtherStyle,
   compilePrompt,
   getDefaultActionAndExpression,
   getDefaultSceneAndProps,
@@ -137,6 +138,7 @@ function OptionButtons<T extends string>({
 }
 
 const PRESET_IDENTITY_KEYWORDS: Record<SubjectPresetId, string> = {
+  other: '',
   seed: '科技偶像少女',
   trae: '方块机器人',
   kitty: '猫耳少女',
@@ -155,14 +157,15 @@ function Workbench({ style, recipe, selection, ...props }: WorkbenchProps) {
   const cameFromInspiration = (location.state as { from?: string } | null)?.from === '/inspiration';
   const backTo = cameFromInspiration ? '/inspiration' : '/';
   const backLabel = cameFromInspiration ? '返回灵感库' : '返回风格库';
-  const initialPreset = getEnabledSubjectPreset(recipe?.subjectPresetId ?? searchParams.get('subject') ?? undefined);
-  const initialSubjectId = initialPreset?.id ?? DEFAULT_SUBJECT_PRESET_ID;
+  const other = isOtherStyle(style);
+  const initialPreset = other ? undefined : getEnabledSubjectPreset(recipe?.subjectPresetId ?? searchParams.get('subject') ?? undefined);
+  const initialSubjectId = other ? 'other' : initialPreset?.id ?? DEFAULT_SUBJECT_PRESET_ID;
   const [selectedPresetId, setSelectedPresetId] = useState<SubjectPresetId | undefined>(
-    recipe ? initialPreset?.id : initialSubjectId,
+    recipe && !other ? initialPreset?.id : initialSubjectId,
   );
   const [subject, setSubject] = useState(recipe?.subject ?? initialPreset?.prompt ?? style.defaultSubject);
-  const [action, setAction] = useState(recipe?.action ?? getDefaultActionAndExpression(initialSubjectId));
-  const [scene, setScene] = useState(recipe?.scene ?? getDefaultSceneAndProps(initialSubjectId));
+  const [action, setAction] = useState(recipe?.action ?? (other ? style.kernel.actionAndExpression : getDefaultActionAndExpression(initialSubjectId)));
+  const [scene, setScene] = useState(recipe?.scene ?? (other ? style.kernel.sceneAndProps : getDefaultSceneAndProps(initialSubjectId)));
   const [typography, setTypography] = useState(recipe?.typography ?? style.defaultTypo);
   const [aspectRatio, setAspectRatio] = useState<AspectRatioOption>(recipe?.aspectRatio ?? style.defaultAspectRatio);
   const [overrides, setOverrides] = useState<StyleOverrides>(recipe?.overrides ?? {});
@@ -178,8 +181,10 @@ function Workbench({ style, recipe, selection, ...props }: WorkbenchProps) {
   const modelUnavailable = restoringModel && !savedVersion;
   const requestedFamily = selection.options.find((option) => option.model === searchParams.get('model'));
   const requestedVersion = requestedFamily?.versions.find((option) => option.id === searchParams.get('version'));
-  const family = savedVersion && savedFamily ? savedFamily : (requestedFamily ?? selection.family);
-  const version = savedVersion || requestedVersion || (selection.family.model === family.model ? selection.version : family.defaultVersion);
+  const flareFamily = other ? selection.options.find((option) => option.model === 'gpt') : undefined;
+  const flare = flareFamily?.versions.find((entry) => entry.id === 'gpt-image-2.6-flare');
+  const family = flare && flareFamily ? { ...flareFamily, versions: [flare], defaultVersion: flare } : savedVersion && savedFamily ? savedFamily : (requestedFamily ?? selection.family);
+  const version = flare || savedVersion || requestedVersion || (selection.family.model === family.model ? selection.version : family.defaultVersion);
   const target = version.target;
   const mode = recipe ? resolveDeliverableMode(recipe) : 'poster';
   const showTrae = target.model === 'seedream' && mode !== 'reference' && !modelUnavailable;
@@ -218,7 +223,7 @@ function Workbench({ style, recipe, selection, ...props }: WorkbenchProps) {
   const displayedPrompt = modelUnavailable ? recipe?.compiledPrompt ?? '' : compiled.full;
   const promptCopied = displayedPrompt !== '' && copiedPrompt === displayedPrompt;
   const similarStyle = useMemo(
-    () => content.styles.find((item) => item.category === style.category && item.id !== style.id),
+    () => content.styles.find((item) => isOtherStyle(item) === other && item.category === style.category && item.id !== style.id),
     [content.styles, style]
   );
   const saved = !modelUnavailable && props.isStyleSaved(style.id, target, mode);
@@ -346,7 +351,7 @@ function Workbench({ style, recipe, selection, ...props }: WorkbenchProps) {
             </span>
           </button>
         </div>
-        <ModelSwitcher selection={{ ...selection, family, version, onSelect: selectModel }} tone="workbench" />
+        {other ? <span className="type-label">{version.label}</span> : <ModelSwitcher selection={{ ...selection, family, version, onSelect: selectModel }} tone="workbench" />}
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-12 gap-4 lg:gap-gutter-lg items-start">
@@ -432,7 +437,7 @@ function Workbench({ style, recipe, selection, ...props }: WorkbenchProps) {
                 onChange={(event) => {
                   const nextSubject = event.target.value;
                   setSubject(nextSubject);
-                  if (selectedPresetId) {
+                  if (selectedPresetId && selectedPresetId !== 'other') {
                     const keyword = PRESET_IDENTITY_KEYWORDS[selectedPresetId];
                     if (!nextSubject.includes(keyword)) {
                       setSelectedPresetId(undefined);
@@ -514,7 +519,7 @@ function Workbench({ style, recipe, selection, ...props }: WorkbenchProps) {
                 className="w-full resize-y rounded bg-white border border-light-outline-variant px-3 py-2 font-body text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:outline-none focus:border-light-primary focus:ring-1 focus:ring-light-primary"
               />
               <p className="font-body type-caption text-light-on-surface-variant">
-                默认项在所有画风下保持一致；选择「画风推荐」才使用当前画风的专属描述。
+                {other ? '已使用样图的动作与场景，可自由修改。' : '默认项在所有画风下保持一致；选择「画风推荐」才使用当前画风的专属描述。'}
               </p>
             </div>
 
@@ -674,11 +679,13 @@ export function PromptWorkbenchPage({ recipes, ...props }: PromptWorkbenchPagePr
     window.scrollTo(0, 0);
   }, []);
 
-  if (!style) {
+  const unavailable = style && isOtherStyle(style) &&
+    !props.selection.options.some(option => option.versions.some(v => v.id === 'gpt-image-2.6-flare'));
+  if (!style || unavailable) {
     return (
       <main className="max-w-[1440px] mx-auto px-page-margin py-gutter-xl">
         <div className="rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-xl text-center">
-          <p className="font-title text-title-md text-light-on-surface">暂无可用画风</p>
+          <p className="font-title text-title-md text-light-on-surface">{unavailable ? 'GPT Image 2.6 Flare 暂未开放' : '暂无可用画风'}</p>
           <Link to={backTo} className="mt-gutter-sm inline-block font-body text-body-sm text-light-primary hover:underline">{backLabel}</Link>
         </div>
       </main>

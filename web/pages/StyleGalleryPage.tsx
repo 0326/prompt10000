@@ -5,6 +5,8 @@ import { copyText, promptManualCopy } from "../clipboard.js";
 import { Link } from "react-router-dom";
 import {
   compilePrompt,
+  matchesGallery,
+  styleSubjectImage,
   DEFAULT_SUBJECT_PRESET_ID,
   getEnabledSubjectPreset,
   isSubjectPresetEnabled,
@@ -89,7 +91,7 @@ export function StyleGalleryPage({
   const target = selection.version.target;
   const usesTrae = target.model === "seedream";
   const categories = content.categories;
-  const styles = content.styles;
+
 
   useEffect(() => {
     const saved = peekScroll("/", true);
@@ -102,8 +104,16 @@ export function StyleGalleryPage({
   }
   const {
     selectedCategory, setSelectedCategory, selectedSubCategory, setSelectedSubCategory,
-    sortMode, setSortMode, subjectFilter, setSubjectFilter,
+    sortMode, setSortMode, subjectFilter: savedSubject, setSubjectFilter,
   } = filters;
+  const flare = selection.version.id === "gpt-image-2.6-flare";
+  const subjectFilter = !flare && savedSubject === "other" ? SUBJECT_FILTER_ALL : savedSubject;
+  const styles = useMemo(() => content.styles.filter((item) => {
+    if (!matchesGallery(item, selection.version.id, subjectFilter)) return false;
+    if (!flare) return true;
+    const id = resolveStyleSubjectId(item, "gpt", subjectFilter);
+    return Boolean(styleSubjectImage(item, "gpt", id));
+  }), [content.styles, selection.version.id, subjectFilter, flare]);
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [compareMode, setCompareMode] = useState<StyleCompareMode | null>(null);
   const [sendState, setSendState] = useState<{
@@ -208,6 +218,8 @@ export function StyleGalleryPage({
     })),
   ];
 
+  if (flare) subjectOptions.push({ id: "other", label: "其他" });
+
   function subjectFor(item: StyleItem): SubjectPresetId {
     return resolveStyleSubjectId(item, imageModel, subjectFilter);
   }
@@ -220,6 +232,8 @@ export function StyleGalleryPage({
 
   function handleSubjectSelect(subjectId: SubjectFilterId) {
     setSubjectFilter(subjectId);
+    handleResetFilters();
+    setCompareIds([]);
     trackAnalytics({
       eventName: "subject_select",
       path: "/",
@@ -240,8 +254,10 @@ export function StyleGalleryPage({
       style: item,
       mode: "poster",
       ...target,
-      subjectPresetId: preset.id,
-      subject: preset.prompt,
+      subjectPresetId: subjectId,
+      action: subjectId === "other" ? item.kernel.actionAndExpression : undefined,
+      scene: subjectId === "other" ? item.kernel.sceneAndProps : undefined,
+      subject: subjectId === "other" ? item.defaultSubject : preset.prompt,
       typography: item.defaultTypo,
       aspectRatio: item.defaultAspectRatio,
     };
@@ -327,7 +343,27 @@ export function StyleGalleryPage({
         <div className="relative flex flex-col gap-3.5 md:flex-row md:items-center md:justify-between md:gap-8">
           <div className="min-w-0">
             <div className="mb-2 flex flex-wrap items-center gap-2">
-              <ModelSwitcher selection={selection} tone="banner" />
+              <ModelSwitcher selection={{ ...selection, onSelect(model, version) {
+                handleResetFilters();
+                setCompareIds([]);
+                if (savedSubject === "other") setSubjectFilter("all");
+                selection.onSelect(model, version);
+              } }} tone="banner" />
+              {target.model === "gpt" && selection.family.versions.length > 1 && (
+                <select
+                  aria-label="GPT Image 版本"
+                  className="rounded border border-light-outline-variant bg-white px-2 py-1 type-caption"
+                  value={selection.version.id}
+                  onChange={(e) => {
+                    handleResetFilters();
+                    setCompareIds([]);
+                    if (savedSubject === "other") setSubjectFilter("all");
+                    selection.onSelect("gpt", e.target.value);
+                  }}
+                >
+                  {selection.family.versions.map(v => <option key={v.id} value={v.id}>{v.label}</option>)}
+                </select>
+              )}
               <span className="font-mono type-caption tracking-wide text-[color:var(--banner-muted)]">
                 专属优化审美配方
               </span>
@@ -394,7 +430,7 @@ export function StyleGalleryPage({
               </span>
             </button>
 
-            {categories.map((category) => {
+            {categories.filter(category => categoryCounts[category.id] || category.id === selectedCategory).map((category) => {
               const active = selectedCategory === category.id;
               return (
                 <button
@@ -469,7 +505,7 @@ export function StyleGalleryPage({
             {(searchQuery || hasActiveFilters) && (
               <button
                 type="button"
-                onClick={handleResetFilters}
+                onClick={() => { handleResetFilters(); if (!styles.length) setSubjectFilter("all"); }}
                 className="font-label text-label-sm text-light-primary hover:underline"
               >
                 重置
@@ -529,14 +565,14 @@ export function StyleGalleryPage({
         <div className="rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-xl text-center flex flex-col items-center gap-gutter-sm">
           <Icon className="text-[30px] text-light-outline" name="search_off" />
           <p className="font-title text-title-md text-light-on-surface">
-            未找到匹配的画风或提示词模板
+            {styles.length ? "未找到匹配的画风或提示词模板" : "当前模型暂无该主体样图"}
           </p>
           <p className="font-body text-body-sm text-light-on-surface-variant">
-            尝试切换分类或清空顶部搜索关键词
+            {styles.length ? "尝试切换分类或清空顶部搜索关键词" : "请切换模型，或选择全部主体"}
           </p>
           <button
             type="button"
-            onClick={handleResetFilters}
+            onClick={() => { handleResetFilters(); if (!styles.length) setSubjectFilter("all"); }}
             className="mt-2 rounded bg-light-primary px-gutter-md py-1.5 font-label text-label-sm text-light-on-primary"
           >
             重置筛选条件
@@ -579,7 +615,7 @@ export function StyleGalleryPage({
               categories.find((category) => category.id === item.category)?.label ??
               item.category;
 
-            const studioPath = `/studio/${item.id}?subject=${cardSubjectId}`;
+            const studioPath = `/studio/${item.id}?subject=${cardSubjectId}${cardSubjectId === "other" ? "&model=gpt&version=gpt-image-2.6-flare" : ""}`;
 
             return (
               <article key={item.id} className="group flex flex-col">

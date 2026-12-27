@@ -28,7 +28,7 @@ function BrandPending({ label, overlay = false }: { label: string; overlay?: boo
 }
 
 export function StylePreview(props: StylePreviewProps) {
-  const image = props.mode === 'case' ? props.style.caseImage : props.style.ipImage;
+  const image = props.mode === 'case' ? props.style.caseImage : props.style.modelImages?.gpt?.other ?? props.style.ipImage;
   return <PreviewContent key={image} {...props} />;
 }
 
@@ -40,7 +40,7 @@ function PreviewContent({
 }: StylePreviewProps) {
   const asset = useAsset();
   const [status, setStatus] = useState<'loading' | 'loaded' | 'error'>('loading');
-  const image = mode === 'case' ? style.caseImage : style.ipImage;
+  const image = mode === 'case' ? style.caseImage : style.modelImages?.gpt?.other ?? style.ipImage;
   const pendingLabel = mode === 'case' ? '案例待补' : '暂无样图';
   const isWorkbench = variant === 'workbench';
   const frameSize = isWorkbench ? 'min-h-[320px]' : 'h-full';
@@ -57,6 +57,10 @@ function PreviewContent({
     return (
       <div className={`relative ${frameSize} w-full overflow-hidden bg-light-surface-container-low ${className}`}>
         {status === 'loading' && <BrandPending label="样图加载中" overlay />}
+        {status === 'loaded' && !isWorkbench && style.modelImages?.gpt?.other && style.defaultAspectRatio === '4:3' && (
+          <img alt="" aria-hidden="true" src={asset(image)}
+            className="pointer-events-none absolute inset-0 h-full w-full scale-125 object-cover blur-xl" />
+        )}
         <img
           src={asset(image)}
           alt={`${style.subCategory} · ${mode === 'case' ? style.caseTitle : style.title}`}
@@ -65,7 +69,7 @@ function PreviewContent({
           onLoad={() => setStatus('loaded')}
           onError={() => setStatus('error')}
           className={`relative w-full transition-all duration-mode-switch ${
-            isWorkbench ? 'block h-auto object-contain' : 'h-full object-cover group-hover:scale-[1.03]'
+            isWorkbench ? 'block h-auto object-contain' : style.modelImages?.gpt?.other ? 'h-full object-contain' : 'h-full object-cover group-hover:scale-[1.03]'
           } ${status === 'loaded' ? 'opacity-100' : 'opacity-0'}`}
         />
       </div>

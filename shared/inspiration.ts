@@ -72,6 +72,11 @@ export function buildInspirationPool(styles: StyleItem[]): InspirationItem[] {
       variants.set(key, { key, style: summary, image, model, subject });
     };
 
+    const other = style.modelImages?.gpt?.other;
+    if (other) {
+      addVariant('gpt', 'other', other);
+      return [...variants.values()];
+    }
     if (style.ipImage) addVariant('seedream', 'seed', style.ipImage);
     addVariant('seedream', 'trae', `/assets/images/trae/${style.id}.webp`);
 

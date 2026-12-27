@@ -16,6 +16,7 @@ import {
   compilePrompt,
   getSubjectPreset,
   isSubjectPresetEnabled,
+  isOtherStyle,
   sortStyleItems,
 } from '../shared/catalog.js';
 import { getConfiguredImageModel } from '../shared/image-models.js';
@@ -93,7 +94,7 @@ function summarize(style: StyleItem) {
     subCategory: style.subCategory,
     title: style.title,
     caseTitle: style.caseTitle,
-    ipImage: style.ipImage,
+    ipImage: style.modelImages?.gpt?.other ?? style.ipImage,
     caseImage: style.caseImage,
     assetStatus: style.assetStatus,
     tags: style.tags,
@@ -268,13 +269,13 @@ function absoluteAsset(path: string | null | undefined, base: string): string | 
   return `${base}${path.startsWith('/') ? path : `/${path}`}`;
 }
 
-function withAbsoluteImages<T extends { ipImage: string | null; caseImage: string | null }>(
+function withAbsoluteImages<T extends Pick<StyleItem, 'ipImage' | 'caseImage' | 'modelImages'>>(
   style: T,
   base: string,
 ): T {
   return {
     ...style,
-    ipImage: absoluteAsset(style.ipImage, base),
+    ipImage: absoluteAsset(style.modelImages?.gpt?.other ?? style.ipImage, base),
     caseImage: absoluteAsset(style.caseImage, base),
   };
 }
@@ -435,7 +436,7 @@ export default defineApp({
       annotations: { readOnlyHint: true, destructiveHint: false },
       async run(input, context) {
         const values = compilePromptInputSchema.parse(input);
-        if (values.subjectPresetId && !isSubjectPresetEnabled(values.subjectPresetId)) {
+        if (values.subjectPresetId && values.subjectPresetId !== 'other' && !isSubjectPresetEnabled(values.subjectPresetId)) {
           throw new Error(`主体预设暂未开放：${values.subjectPresetId}`);
         }
         const content = await readContent();
@@ -445,12 +446,21 @@ export default defineApp({
             (values.seedreamVersion && values.model && values.model !== 'seedream')) {
           throw new Error('模型与版本参数不匹配。');
         }
-        const target: ImageModelTarget | undefined = values.model
+        const other = isOtherStyle(style);
+        if ((other && ((values.model && values.model !== 'gpt') || values.seedreamVersion ||
+            (values.modelId && values.modelId !== 'gpt-image-2.6-flare') ||
+            (values.subjectPresetId && values.subjectPresetId !== 'other'))) ||
+            (!other && values.subjectPresetId === 'other')) {
+          throw new Error('其他主体画风仅支持 GPT Image 2.6 Flare 和自定义主体');
+        }
+        const target: ImageModelTarget | undefined = other
+          ? getConfiguredImageModel(content.imageModels, 'gpt', 'gpt-image-2.6-flare')
+          : values.model
           ? getConfiguredImageModel(content.imageModels, values.model, values.modelId ?? values.seedreamVersion)
           : { model: 'seedream', seedreamVersion: values.seedreamVersion ?? '5.0' };
         if (!target) throw new Error('该模型或版本尚未开放。');
         const resolvedPresetId =
-          values.subjectPresetId ?? (values.subject ? undefined : DEFAULT_SUBJECT_PRESET_ID);
+          other ? 'other' : values.subjectPresetId ?? (values.subject ? undefined : DEFAULT_SUBJECT_PRESET_ID);
         const preset = getSubjectPreset(resolvedPresetId);
         const subject = values.subject ?? preset?.prompt ?? style.defaultSubject;
         const typography = values.typography ?? style.defaultTypo;
@@ -771,7 +781,7 @@ export default defineApp({
       response.send([
         '# 千图万词王 · AI 画风图鉴与多模型提示词编译器',
         '',
-        '> 面向 AI 创作者的画风图鉴：收录 50 种画风、5 大视觉媒介，提供 SEED娘与 TRAE宝同主体样例，并为 Seedream 5.0/5.5、GPT Image 2.6、Nano Banana 3 编译提示词。',
+        '> 面向 AI 创作者的画风图鉴：收录 66 种画风、5 大视觉媒介，提供 SEED娘与 TRAE宝同主体样例，并为 Seedream 5.0/5.5、GPT Image 2.6、Nano Banana 3 编译提示词。',
         '',
         '## 产品概览',
         '- 名称：千图万词王（Prompt Atlas）',
@@ -781,7 +791,7 @@ export default defineApp({
         '- 使用方式：浏览器直接访问；也可作为 TRAE App 在对话内检索画风、编译提示词与保存配方',
         '',
         '## 核心能力',
-        '- 50 种画风，覆盖平面与印刷、插画与手绘、动漫与二次元、3D 潮玩与材质、摄影与写实光影 5 大视觉媒介，每个媒介 10 个二级小类。',
+        '- 66 种画风，覆盖平面与印刷、插画与手绘、动漫与二次元、3D 潮玩与材质、摄影与写实光影 5 大视觉媒介。',
         '- 双主体：默认 SEED娘（科技偶像少女），可切换 TRAE宝（方块机器人），同一画风下对比材质、光影、配色与构图差异。',
         '- 多模型编译：Seedream 5.0/5.5、GPT Image 2.6 Flare/Sunburst、Nano Banana 3，按模型输出不同提示词结构。',
         '- 交付模式：商业海报、贴纸素材、参考图转绘；画幅、分辨率与背景模式作为建议参数独立展示，不写入提示词。',

@@ -41,6 +41,11 @@ export const DEFAULT_IMAGE_MODELS: readonly ImageModelConfig[] = [
   { model: 'seedream', enabled: true, versions: ['5.0', '5.5'], defaultVersion: '5.0' },
 ];
 
+export const BUILTIN_IMAGE_MODELS: ImageModelConfig[] = [
+  ...DEFAULT_IMAGE_MODELS,
+  { model: 'gpt', enabled: true, versions: [GPT_IMAGE_MODEL_IDS[0]], defaultVersion: GPT_IMAGE_MODEL_IDS[0] },
+];
+
 export interface AvailableImageModel {
   model: ModelKey;
   label: string;

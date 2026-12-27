@@ -441,3 +441,35 @@ describe("复制出图指令", () => {
     expect(message).not.toContain("\n");
   });
 });
+
+describe("Flare 其他主体", () => {
+  it("新增16种独立画风，模型、筛选与提示词保持一致", async () => {
+    const { ALL_STYLES, OTHER_STYLES, matchesGallery } = await import("../shared/catalog.js");
+    const { buildInspirationPool, inspirationPageSchema, getInspirationPage } = await import("../shared/inspiration.js");
+    const { IMAGE_RATIOS } = await import("../shared/image-ratios.js");
+    const modelId = GPT_IMAGE_MODEL_IDS[0];
+    expect(new Set(ALL_STYLES.map(s => s.id)).size).toBe(66);
+    expect(OTHER_STYLES).toHaveLength(16);
+    expect(buildInspirationPool(OTHER_STYLES)).toHaveLength(16);
+    const page = inspirationPageSchema.parse(getInspirationPage(OTHER_STYLES, 0, 16));
+    expect(page.items.every(i => i.model === "gpt" && i.subject === "other")).toBe(true);
+    expect(ALL_STYLES.filter(s => matchesGallery(s, modelId, "other"))).toHaveLength(16);
+    for (const item of OTHER_STYLES) {
+      expect(matchesGallery(item, modelId, "all")).toBe(true);
+      for (const version of ["5.0", GPT_IMAGE_MODEL_IDS[1], NANO_BANANA_MODEL_IDS[0]]) {
+        expect(matchesGallery(item, version, "all")).toBe(false);
+      }
+      for (const id of ["seed", "trae"] as const) expect(matchesGallery(item, modelId, id)).toBe(false);
+      expect(resolveStyleSubjectId(item, "gpt", "all")).toBe("other");
+      expect(IMAGE_RATIOS[styleSubjectImage(item, "gpt", "other")!]).toBeDefined();
+      const prompt = compilePrompt({
+        model: "gpt", modelId, style: item, subjectPresetId: "other", subject: "",
+        mode: "poster", typography: "", aspectRatio: item.defaultAspectRatio,
+      }).full;
+      for (const text of [item.defaultSubject, item.kernel.actionAndExpression, item.kernel.sceneAndProps]) {
+        expect(prompt).toContain(text);
+      }
+      expect(prompt).not.toMatch(/SEED娘|TRAE宝/);
+    }
+  });
+});

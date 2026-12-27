@@ -10,7 +10,7 @@ export const seedreamVersionSchema = z.enum(['5.0', '5.5']);
 export const gptImageModelIdSchema = z.enum(GPT_IMAGE_MODEL_IDS);
 export const nanoBananaModelIdSchema = z.enum(NANO_BANANA_MODEL_IDS);
 export const imageModelIdSchema = z.union([gptImageModelIdSchema, nanoBananaModelIdSchema]);
-export const subjectPresetIdSchema = z.enum(['seed', 'trae', 'kitty', 'hajimi']);
+export const subjectPresetIdSchema = z.enum(['seed', 'trae', 'kitty', 'hajimi', 'other']);
 export const styleOverridesSchema = z.object({
   lighting: z.string().max(240).optional(),
   colorPalette: z.string().max(240).optional(),

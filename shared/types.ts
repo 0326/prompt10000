@@ -29,7 +29,7 @@ export interface ImageModelConfig {
   defaultVersion?: string;
 }
 
-export type SubjectPresetId = 'seed' | 'trae' | 'kitty' | 'hajimi';
+export type SubjectPresetId = 'seed' | 'trae' | 'kitty' | 'hajimi' | 'other';
 
 export interface SubjectPreset {
   id: SubjectPresetId;
