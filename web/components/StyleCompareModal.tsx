@@ -1,13 +1,14 @@
 import { useEffect, useId, useRef, useState, type PointerEvent } from 'react';
+import { getSubjectShortLabel } from '../../shared/catalog.js';
 import { Icon } from '../icons.js';
-import type { StyleItem } from '../../shared/types.js';
-import { StylePreview, type StylePreviewMode } from './StylePreview.js';
+import type { StyleItem, SubjectPresetId } from '../../shared/types.js';
+import { StylePreview } from './StylePreview.js';
 
 export type StyleCompareMode = 'side-by-side' | 'slider';
 
 interface StyleCompareModalProps {
   styles: [StyleItem, StyleItem];
-  previewMode?: StylePreviewMode;
+  subjects: [SubjectPresetId, SubjectPresetId];
   initialMode?: StyleCompareMode;
   onClose: () => void;
 }
@@ -15,17 +16,9 @@ interface StyleCompareModalProps {
 function StyleSpecCard({ style, index }: { style: StyleItem; index: number }) {
   return (
     <section className="rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md">
-      <div className="flex items-start justify-between gap-gutter-sm">
-        <div>
-          <p className="font-mono text-mono-sm text-light-primary">STYLE {index + 1}</p>
-          <h3 className="mt-1 font-title text-title-md text-light-on-surface">
-            {style.subCategory}
-          </h3>
-        </div>
-        <span className="rounded-full bg-light-surface-container-low px-2 py-0.5 font-mono type-caption text-light-on-surface-variant">
-          {style.assetStatus === 'draft' ? '占位预览' : '5.0 实测'}
-        </span>
-      </div>
+      <h3 className="font-title text-title-md text-light-on-surface">
+        {index === 0 ? 'A' : 'B'} · {style.subCategory}
+      </h3>
 
       <dl className="mt-gutter-md flex flex-col gap-gutter-sm">
         <div>
@@ -59,7 +52,7 @@ function StyleSpecCard({ style, index }: { style: StyleItem; index: number }) {
 
 export function StyleCompareModal({
   styles,
-  previewMode = 'ip',
+  subjects,
   initialMode = 'side-by-side',
   onClose,
 }: StyleCompareModalProps) {
@@ -68,6 +61,9 @@ export function StyleCompareModal({
   const titleId = useId();
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const [left, right] = styles;
+  const [leftSubject, rightSubject] = subjects;
+  const sameSubject = leftSubject === rightSubject &&
+    (leftSubject === 'seed' || leftSubject === 'trae');
 
   function moveDivider(event: PointerEvent<HTMLDivElement>) {
     const bounds = event.currentTarget.getBoundingClientRect();
@@ -110,10 +106,12 @@ export function StyleCompareModal({
       >
         <header className="flex flex-col gap-gutter-sm border-b border-light-outline-variant bg-light-surface-container-lowest p-gutter-md sm:flex-row sm:items-center sm:justify-between sm:p-gutter-lg">
           <div>
-            <p className="font-mono text-mono-sm text-light-primary">SAME SUBJECT · STYLE DNA</p>
-            <h2 id={titleId} className="mt-1 font-headline text-headline-md text-light-on-surface">
-              同主体双画风对比
+            <h2 id={titleId} className="font-headline text-headline-md text-light-on-surface">
+              {sameSubject ? '同主体画风对比' : '双画风对比'}
             </h2>
+            {sameSubject && (
+              <p className="mt-1 type-caption text-light-on-surface-variant">{getSubjectShortLabel(leftSubject)}</p>
+            )}
           </div>
           <div className="flex items-center justify-between gap-gutter-sm">
             <div className="inline-flex rounded-full border border-light-outline-variant bg-light-surface-container-low p-1">
@@ -152,11 +150,12 @@ export function StyleCompareModal({
           {mode === 'side-by-side' ? (
             <div className="grid grid-cols-2 gap-gutter-sm sm:gap-gutter-lg">
               {styles.map((style, index) => (
-                <figure key={style.id} className="min-w-0">
+                <figure key={style.id} className="mx-auto w-full min-w-0 max-w-[min(100%,47dvh)]">
                   <div className="relative aspect-[3/4] overflow-hidden rounded-md border border-light-outline-variant bg-light-surface-container-low">
-                    <StylePreview style={style} mode={previewMode} />
+                    <StylePreview style={style} />
                     <span className="absolute left-3 top-3 rounded-full bg-light-inverse-surface/85 px-2.5 py-1 font-mono text-mono-sm text-light-inverse-on-surface backdrop-blur-sm">
-                      {index === 0 ? 'A' : 'B'} · {style.subCategory}
+                      {index === 0 ? 'A' : 'B'}
+                      {!sameSubject && ` · ${getSubjectShortLabel(subjects[index])}`}
                     </span>
                   </div>
                   <figcaption className="mt-gutter-sm font-body text-body-sm text-light-on-surface-variant">
@@ -166,7 +165,15 @@ export function StyleCompareModal({
               ))}
             </div>
           ) : (
-            <div className="mx-auto max-w-xl">
+            <div className="mx-auto max-w-[min(100%,44dvh)]">
+              <div className="mb-gutter-sm grid grid-cols-2 gap-gutter-sm type-caption text-light-on-surface-variant">
+                {styles.map((style, index) => (
+                  <p key={style.id} className={index === 0 ? '' : 'text-right'}>
+                    {index === 0 ? 'A' : 'B'} · {style.subCategory}
+                    {!sameSubject && ` · ${getSubjectShortLabel(subjects[index])}`}
+                  </p>
+                ))}
+              </div>
               <div
                 className="relative aspect-[3/4] touch-none select-none cursor-ew-resize overflow-hidden rounded-md border border-light-outline-variant bg-light-surface-container-low"
                 onPointerDown={(event) => {
@@ -183,12 +190,12 @@ export function StyleCompareModal({
                   }
                 }}
               >
-                <StylePreview style={left} mode={previewMode} />
+                <StylePreview style={left} />
                 <div
                   className="absolute inset-0"
                   style={{ clipPath: `inset(0 0 0 ${sliderPosition}%)` }}
                 >
-                  <StylePreview style={right} mode={previewMode} />
+                  <StylePreview style={right} />
                 </div>
                 <div
                   aria-hidden="true"
@@ -199,12 +206,6 @@ export function StyleCompareModal({
                     A/B
                   </span>
                 </div>
-                <span className="absolute left-3 top-3 z-30 rounded-full bg-light-inverse-surface/85 px-2.5 py-1 font-mono text-mono-sm text-light-inverse-on-surface backdrop-blur-sm">
-                  A · {left.subCategory}
-                </span>
-                <span className="absolute right-3 top-3 z-30 rounded-full bg-white/90 px-2.5 py-1 font-mono text-mono-sm text-light-on-surface backdrop-blur-sm">
-                  B · {right.subCategory}
-                </span>
               </div>
               <label className="mt-gutter-md flex items-center gap-gutter-sm font-label text-label-sm text-light-on-surface-variant">
                 <span className="shrink-0">左右滑动</span>

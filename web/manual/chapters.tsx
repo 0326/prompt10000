@@ -57,7 +57,7 @@ export function OverviewChapter() {
       </div>
       <Section title="同一个主体，看清画风差异">
         <p className={BODY_TEXT}>
-          用 SEED娘对比不同画风，观察材质、光线、色彩和构图如何变化。也可以切换 TRAE宝，看看同一种画风落在另一种角色形态上是什么效果。
+          首页默认选中「全部」，会混排当前模型可用的主体。想专注比较材质、光线和构图，可先选 SEED娘或 TRAE宝，再选两张样图对比。GPT Image 2.6 Flare 的「其他」筛选可查看采用原样图主体的画风。
         </p>
         {previews.length === 2 && (
           <div className="grid max-w-lg grid-cols-2 gap-3">
@@ -120,9 +120,9 @@ export function QuickstartChapter() {
     <div className="space-y-7">
       <Section title="选一张有参考的版式">
         <p className={BODY_TEXT}>
-          在风格库搜索「瑞士国际网格」，打开画风卡片进入创作台。沿用默认 SEED娘，选中 3:4。卡片样图可以用来观察画风和留白。
+          在风格库搜索「瑞士国际网格」，打开画风卡片进入创作台。在有样图的模型下选择 SEED娘，画幅设为 3:4。卡片样图可以用来观察画风和留白。
         </p>
-        <ManualLink to={available ? `/studio/${SWISS_GRID_STYLE}?subject=seed` : '/'} primary>
+        <ManualLink to={available ? `/studio/${SWISS_GRID_STYLE}?subject=seed&model=seedream` : '/'} primary>
           {available ? '在创作台打开瑞士网格' : '去风格库选画风'}
         </ManualLink>
       </Section>
@@ -135,7 +135,7 @@ export function QuickstartChapter() {
       <Section title="选模型并复制">
         <ul className={LIST}>
           <li><strong className="text-light-on-surface">Seedream</strong>{' '}可复制提示词用于对应工具。在 TRAE 中也可以用「复制到 TRAE 输入框」带出图指令，粘贴到对话后发送。</li>
-          <li><strong className="text-light-on-surface">GPT Image</strong>{' '}本站开放后，可从创作台右上角选择。复制提示词到支持 GPT Image 的工具，再按建议设置尺寸与质量。</li>
+          <li><strong className="text-light-on-surface">GPT Image</strong>{' '}可从创作台选择站点已开放的版本。复制提示词到支持 GPT Image 的工具，再按建议设置尺寸与质量。</li>
           <li><strong className="text-light-on-surface">Nano Banana 3</strong>{' '}本站开放并上传样图后可选。复制提示词到 Gemini API 或支持该模型的工具，按建议设置画幅、分辨率和 Thinking。</li>
         </ul>
         <Note>先核对图片比例和两行文案，再检查主体和留白。希望逐字可控时，可先出一张无字底图，再自行排版。</Note>

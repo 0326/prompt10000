@@ -247,7 +247,7 @@ export function InspirationPage({ onReadPage, onSelectModel }: {
             灵感库
           </h1>
           <p className="mt-1 font-body text-body-sm text-light-on-surface-variant">
-            海量风格灵感，一键获取专业提示词。从寻找灵感到精确表达，让你的审美，成为作品的竞争力。
+            浏览不同模型和主体的样图，点击任意一张进入创作台。
           </p>
         </div>
         <span className="font-mono text-mono-sm text-light-on-surface-variant">

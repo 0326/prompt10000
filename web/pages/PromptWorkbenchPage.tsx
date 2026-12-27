@@ -227,6 +227,10 @@ function Workbench({ style, recipe, selection, ...props }: WorkbenchProps) {
     [content.styles, style]
   );
   const saved = !modelUnavailable && props.isStyleSaved(style.id, target, mode);
+  const categoryLabel = content.categories.find(({ id }) => id === style.category)?.label;
+  const stylePath = style.title.includes(style.subCategory)
+    ? categoryLabel
+    : [categoryLabel, style.subCategory].filter(Boolean).join(' / ');
   const overridden = Object.values(overrides).some((value) => value?.trim());
   const actionOptions = style.kernel.actionAndExpression.trim()
     ? [...QUICK_ACTIONS, { label: '画风推荐', value: style.kernel.actionAndExpression }]
@@ -327,7 +331,10 @@ function Workbench({ style, recipe, selection, ...props }: WorkbenchProps) {
             {backLabel}
           </Link>
           <span className="text-light-outline-variant">/</span>
-          <h1 className="font-headline text-headline-md text-light-on-surface truncate">{style.title}</h1>
+          <div className="min-w-0">
+            {stylePath && <p className="type-caption text-light-on-surface-variant">{stylePath}</p>}
+            <h1 className="font-headline text-headline-md text-light-on-surface">{style.title}</h1>
+          </div>
           <button
             type="button"
             onClick={() => void handleSave()}
@@ -358,7 +365,7 @@ function Workbench({ style, recipe, selection, ...props }: WorkbenchProps) {
         <section aria-label="画风预览" className="md:col-span-6 lg:col-span-7 flex flex-col gap-3">
           <div className="rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-3">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-label text-label-sm text-light-on-surface">同主体视觉预览</h2>
+              <h2 className="font-label text-label-sm text-light-on-surface">画风预览</h2>
               <OptionButtons
                 value={previewMode}
                 label="预览模式"
@@ -377,9 +384,6 @@ function Workbench({ style, recipe, selection, ...props }: WorkbenchProps) {
                   }
                   variant="workbench"
                 />
-                <span className="absolute left-3 top-3 rounded-full bg-light-inverse-surface/85 px-2.5 py-1 font-mono text-mono-sm text-light-inverse-on-surface">
-                  {style.subCategory}
-                </span>
               </div>
             ) : similarStyle ? (
               <StyleCompareModal
@@ -391,6 +395,7 @@ function Workbench({ style, recipe, selection, ...props }: WorkbenchProps) {
                     ? withSubjectPreviewImage(similarStyle, previewSubjectId)
                     : withModelPreviewImage(similarStyle, family.model, previewSubjectId),
                 ]}
+                subjects={[previewSubjectId, previewSubjectId]}
                 onClose={() => setPreviewMode('single')}
               />
             ) : (

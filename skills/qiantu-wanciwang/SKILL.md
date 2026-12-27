@@ -1,6 +1,6 @@
 ---
 name: qiantu-wanciwang
-description: 千图万词王的同主体画风图鉴与提示词编译器，支持 Seedream 及后台开放的 GPT Image、Nano Banana 3。用户提到项目名称、站内画风或复制的出图指令时使用。
+description: 千图万词王的画风图鉴与多模型提示词编译器，支持 Seedream 及后台开放的 GPT Image、Nano Banana 3。用户提到项目名称、站内画风或复制的出图指令时使用。
 mcp-servers: [qiantu-wanciwang]
 ---
 
@@ -10,10 +10,10 @@ mcp-servers: [qiantu-wanciwang]
 
 - **启用边界**：只有用户明确提到「千图万词王」、站内画风 ID 或粘贴本站复制指令时才启用本 Skill。用户直接给出完整提示词且未指定千图万词王或画风时，直接调用 `GenerateImage`，不调用本 Skill 的 MCP 工具。
 - **查找画风**：先调用 `list_styles` 按类目或关键词筛选，再用 `get_style` 读取完整提示词配置与同分类相近画风。列表默认按 `sortOrder` 排列；需要全站收藏热度时传 `sort: 'favorites'`，返回的 `favoriteCount` 是所有账号的收藏总数。
-- **查询主体**：调用 `list_subjects` 获取当前开放的内置角色预设（默认 `seed` Seed娘科技偶像少女，可选 `trae` TRAE宝方块机器人），并在 `compile_prompt` 中通过 `subjectPresetId` 指定。
-- **编译画风**　在用户选择千图万词王的画风时，按 ID 读取 `get_style`，或先用 `list_styles` 查找，再调用 `compile_prompt`。默认按 Seedream 5.0 的海报模式编译。
+- **查询主体**：调用 `list_subjects` 获取当前开放的内置角色预设（默认 `seed` Seed娘科技偶像少女，可选 `trae` TRAE宝方块机器人），并在 `compile_prompt` 中通过 `subjectPresetId` 指定。`other`（其他主体）不会出现在 `list_subjects` 结果中，只随「其他」主体画风使用，不要单独传入。
+- **编译画风**　在用户选择千图万词王的画风时，按 ID 读取 `get_style`，或先用 `list_styles` 查找，再调用 `compile_prompt`。通常默认按 Seedream 5.0 的海报模式编译。「其他」主体画风（`modelImages.gpt.other` 存在）只传 `model: 'gpt'` 与 `modelId: 'gpt-image-2.6-flare'`，不要传 `subjectPresetId` 或主体描述，服务端会自动采用该画风的默认主体与动作场景。
 - **按模型交付**　用户请求 Seedream 出图时可将编译结果提交给 `GenerateImage`。用户选择 GPT Image 时传 `model: 'gpt'`，选择 Nano Banana 3 时传 `model: 'nano'` 与 `modelId: 'gemini-nano-banana-3'`。GPT Image / Nano Banana 均交付编译好的提示词和建议参数，TRAE 的 `GenerateImage` 无法执行这两类任务。
-- **商业工作流与词库**　通过 `list_workflows` 获取画风入口。登录后用 `save_recipe`、`list_recipes` 和 `remove_recipe` 管理收藏。同画风、模型版本和成品类型保留最新一条，上限 50 条。
+- **商业工作流与收藏**　通过 `list_workflows` 获取画风入口。登录后用 `save_recipe`、`list_recipes` 和 `remove_recipe` 管理收藏。同画风、模型版本和成品类型保留最新一条，上限 50 条。
 - **打开界面**：需要展示风格库、创作台或我的收藏完整界面时调用 `show_app`。
 
 ## 剪贴板参数透传

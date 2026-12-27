@@ -70,14 +70,6 @@ interface StyleGalleryPageProps {
   onCopyToTrae: (request: GenerationRequest) => Promise<CopyGenerationResult>;
 }
 
-const CATEGORY_SHORT_LABELS: Record<string, string> = {
-  "graphic-print": "平面",
-  "illustration-handcraft": "手绘",
-  "anime-acg": "动漫",
-  "3d-toy-material": "3D",
-  "photography-realistic": "摄影",
-};
-
 export function StyleGalleryPage({
   filters,
   searchQuery,
@@ -230,6 +222,12 @@ export function StyleGalleryPage({
       : withSubjectPreviewImage(item, subjectId);
   }
 
+  const [firstCompared, secondCompared] = compareStyles;
+  const compareSubjects: [SubjectPresetId, SubjectPresetId] | undefined =
+    firstCompared && secondCompared
+      ? [subjectFor(firstCompared), subjectFor(secondCompared)]
+      : undefined;
+
   function handleSubjectSelect(subjectId: SubjectFilterId) {
     setSubjectFilter(subjectId);
     handleResetFilters();
@@ -364,14 +362,8 @@ export function StyleGalleryPage({
                   {selection.family.versions.map(v => <option key={v.id} value={v.id}>{v.label}</option>)}
                 </select>
               )}
-              <span className="font-mono type-caption tracking-wide text-[color:var(--banner-muted)]">
-                专属优化审美配方
-              </span>
             </div>
-            <GalleryBannerCopy
-              model={selection.family.label}
-              usesTrae={usesTrae}
-            />
+            <GalleryBannerCopy />
           </div>
           <div className="shrink-0">
             <p className="mb-1 font-label type-caption tracking-wide text-[color:var(--banner-muted)]">
@@ -609,12 +601,6 @@ export function StyleGalleryPage({
               copyActionLabel = usesTrae ? "已复制，去 TRAE 粘贴" : "已复制";
             if (itemSendState === "failed")
               copyActionLabel = "复制失败，请重试";
-            const ratioShort = item.defaultAspectRatio.split(" ")[0];
-            const categoryLabel =
-              CATEGORY_SHORT_LABELS[item.category] ??
-              categories.find((category) => category.id === item.category)?.label ??
-              item.category;
-
             const studioPath = `/studio/${item.id}?subject=${cardSubjectId}${cardSubjectId === "other" ? "&model=gpt&version=gpt-image-2.6-flare" : ""}`;
 
             return (
@@ -639,24 +625,9 @@ export function StyleGalleryPage({
                     className="absolute inset-0"
                   />
 
-                  {/* 常驻信息：分类 · 小类 · 比例 */}
-                  <div className="pointer-events-none absolute left-2.5 top-2.5 z-10 flex h-6 max-w-[calc(100%-5.25rem)] items-center">
-                    <span className="inline-flex h-6 max-w-full items-center gap-1.5 rounded-sm bg-ink-black/55 px-2 py-0 type-caption leading-none text-white/95 backdrop-blur-md">
-                      <span className="shrink-0">{categoryLabel}</span>
-                      <span
-                        className="h-2.5 w-px shrink-0 bg-white/30"
-                        aria-hidden="true"
-                      />
-                      <span className="truncate">{item.subCategory}</span>
-                      <span
-                        className="h-2.5 w-px shrink-0 bg-white/30"
-                        aria-hidden="true"
-                      />
-                      <span className="shrink-0 font-mono tabular-nums text-white/80">
-                        {sortMode === "favorites" ? `${item.favoriteCount} 收藏` : ratioShort}
-                      </span>
-                    </span>
-                  </div>
+                  <span className="pointer-events-none absolute left-2.5 top-2.5 z-10 inline-flex h-6 items-center rounded-sm bg-ink-black/65 px-2 font-mono type-caption tabular-nums text-white/95 backdrop-blur-md">
+                    {item.defaultAspectRatio}
+                  </span>
 
                   {/* 常驻主操作：收藏 */}
                   <button
@@ -732,16 +703,21 @@ export function StyleGalleryPage({
                   </div>
                 </div>
 
-                <div className="mt-2 px-0.5">
+                <div className="mt-2 flex items-start justify-between gap-2 px-0.5">
                   <Link
                     to={studioPath}
                     state={{ from: "/" }}
                     onClick={handleOpenStudio}
                     title={displayTitle}
-                    className="block min-w-0 truncate font-body type-label font-medium text-light-on-surface transition-colors duration-state-change hover:text-light-primary"
+                    className="block min-w-0 break-words font-body type-label font-medium text-light-on-surface transition-colors duration-state-change hover:text-light-primary"
                   >
                     {displayTitle}
                   </Link>
+                  {sortMode === "favorites" && totalFavorites > 0 && (
+                    <span className="shrink-0 whitespace-nowrap type-caption leading-5 tabular-nums text-light-on-surface-variant">
+                      {item.favoriteCount} 收藏
+                    </span>
+                  )}
                 </div>
               </article>
             );
@@ -819,15 +795,16 @@ export function StyleGalleryPage({
 
           <button
             type="button"
-            disabled={compareStyles.length !== 2}
+            disabled={!compareSubjects}
             onClick={() => {
+              if (!compareSubjects) return;
               trackAnalytics({
                 eventName: "style_compare",
                 path: "/",
-                styleId: compareStyles[0]?.id,
-                relatedStyleId: compareStyles[1]?.id,
+                styleId: firstCompared?.id,
+                relatedStyleId: secondCompared?.id,
                 model: target.model,
-                subjectPresetId: subjectFor(compareStyles[0]!),
+                subjectPresetId: compareSubjects[0] === compareSubjects[1] ? compareSubjects[0] : "all",
                 source: "gallery",
               });
               setCompareMode("side-by-side");
@@ -842,13 +819,13 @@ export function StyleGalleryPage({
         </aside>
       )}
 
-      {compareMode && compareStyles.length === 2 && (
+      {compareMode && firstCompared && secondCompared && compareSubjects && (
         <StyleCompareModal
           styles={[
-            previewFor(compareStyles[0]!, subjectFor(compareStyles[0]!)),
-            previewFor(compareStyles[1]!, subjectFor(compareStyles[1]!)),
+            previewFor(firstCompared, compareSubjects[0]),
+            previewFor(secondCompared, compareSubjects[1]),
           ]}
-          previewMode="ip"
+          subjects={compareSubjects}
           initialMode={compareMode}
           onClose={() => setCompareMode(null)}
         />

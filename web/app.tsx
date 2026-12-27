@@ -25,7 +25,7 @@ const ROUTE_METAS: { prefix: string; title: string; description: string }[] = [
   {
     prefix: '/inspiration',
     title: '灵感库 · 66 种 AI 画风样例 | 千图万词王',
-    description: '瀑布流浏览千图万词王的全部画风样例，支持 SEED娘与 TRAE宝双主体，点击即可进入创作台编译提示词。',
+    description: '浏览 SEED娘、TRAE宝与其他主体的画风样图，打开样图即可进入创作台。',
   },
   {
     prefix: '/studio',
@@ -65,7 +65,7 @@ function RouteMeta() {
     const path = location.pathname;
     const meta = ROUTE_METAS.find((entry) => path.startsWith(entry.prefix)) ?? {
       title: '千图万词王 · AI 画风图鉴与多模型提示词编译器',
-      description: '66 种 AI 画风图鉴，支持 Seedream 5.0/5.5、GPT Image 2.6 与 Nano Banana 3 提示词编译；SEED娘与 TRAE宝同主体对比，一键复制可用提示词。',
+      description: '按分类和主体浏览 66 种画风，支持并排和滑动对比。可为 Seedream、GPT Image 与 Nano Banana 编译并收藏提示词。',
     };
     document.title = meta.title;
     setMetaContent('meta[name="description"]', meta.description);

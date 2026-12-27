@@ -18,14 +18,11 @@ export function MoodboardPage({ savedRecipes, onRemoveRecipe }: MoodboardPagePro
     <main className="max-w-[1440px] mx-auto px-page-margin py-gutter-lg flex flex-col gap-gutter-lg">
       <section className="rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-wrap items-center justify-between gap-gutter-md">
         <div className="flex flex-col gap-gutter-xs">
-          <span className="font-mono text-mono-sm text-light-primary">
-            SAVED PROMPT RECIPES &amp; MOODBOARD
-          </span>
           <h1 className="font-headline text-headline-lg text-light-on-surface">
             我的收藏（{savedRecipes.length}）
           </h1>
           <p className="font-body text-body-sm text-light-on-surface-variant">
-            在画风卡片或创作台中点击收藏，即可在此处随时复用或导出您的定制提示词配方。
+            打开收藏的配方，继续调整参数或复制提示词。
           </p>
         </div>
         <Link
