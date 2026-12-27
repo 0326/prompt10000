@@ -1,5 +1,4 @@
-import { BrandMark, ImageFailure } from './ImageFeedback.js';
-import { useState } from 'react';
+import { BrandMark, ImageFailure, useRetryableImage } from './ImageFeedback.js';
 import { useAsset } from '../asset.js';
 import type { StyleItem } from '../../shared/types.js';
 
@@ -39,8 +38,8 @@ function PreviewContent({
   className = '',
 }: StylePreviewProps) {
   const asset = useAsset();
-  const [status, setStatus] = useState<'loading' | 'loaded' | 'error'>('loading');
   const image = mode === 'case' ? style.caseImage : style.modelImages?.gpt?.other ?? style.ipImage;
+  const { src, status, onLoad, onError, retry } = useRetryableImage(image ?? '');
   const pendingLabel = mode === 'case' ? '案例待补' : '暂无样图';
   const isWorkbench = variant === 'workbench';
   const frameSize = isWorkbench ? 'min-h-[320px]' : 'h-full';
@@ -48,7 +47,7 @@ function PreviewContent({
   if (image && status === 'error') {
     return (
       <div className={`relative ${frameSize} w-full overflow-hidden ${className}`}>
-        <ImageFailure onRetry={() => setStatus('loading')} />
+        <ImageFailure onRetry={retry} />
       </div>
     );
   }
@@ -62,12 +61,12 @@ function PreviewContent({
             className="pointer-events-none absolute inset-0 h-full w-full scale-125 object-cover blur-xl" />
         )}
         <img
-          src={asset(image)}
+          src={src}
           alt={`${style.subCategory} · ${mode === 'case' ? style.caseTitle : style.title}`}
           loading="lazy"
           decoding="async"
-          onLoad={() => setStatus('loaded')}
-          onError={() => setStatus('error')}
+          onLoad={onLoad}
+          onError={onError}
           className={`relative w-full transition-all duration-mode-switch ${
             isWorkbench ? 'block h-auto object-contain' : style.modelImages?.gpt?.other ? 'h-full object-contain' : 'h-full object-cover group-hover:scale-[1.03]'
           } ${status === 'loaded' ? 'opacity-100' : 'opacity-0'}`}

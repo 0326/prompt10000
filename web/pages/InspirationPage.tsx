@@ -1,4 +1,4 @@
-import { BrandMark, ImageFailure } from "../components/ImageFeedback.js";
+import { BrandMark, ImageFailure, useRetryableImage } from "../components/ImageFeedback.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Icon } from "../icons.js";
@@ -40,17 +40,16 @@ function useColumnCount(): number {
 }
 
 function FeedCard({ item, onOpen }: { item: FeedItem; onOpen: () => void }) {
-  const asset = useAsset();
-  const [loaded, setLoaded] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const { src, status, onLoad, onError, retry } = useRetryableImage(item.image);
+  const loaded = status === 'loaded';
   const ratio = getImageRatio(item.image);
-  if (failed) {
+  if (status === 'error') {
     return (
       <div
         className="relative overflow-hidden rounded-lg border border-light-outline-variant"
         style={{ aspectRatio: ratio ? ratio.width / ratio.height : FALLBACK_RATIO }}
       >
-        <ImageFailure onRetry={() => setFailed(false)} />
+        <ImageFailure onRetry={retry} />
         <span className="absolute left-2 top-2 rounded-full bg-black/45 px-2 py-0.5 font-label type-caption text-white">
           {item.style.subCategory}
         </span>
@@ -79,12 +78,12 @@ function FeedCard({ item, onOpen }: { item: FeedItem; onOpen: () => void }) {
           </div>
         )}
         <img
-          src={asset(item.image)}
+          src={src}
           alt={`${item.style.subCategory}，${item.subject === "other" ? "其他" : item.subject === "trae" ? "TRAE宝" : "SEED娘"}样例`}
           loading="lazy"
           decoding="async"
-          onLoad={() => setLoaded(true)}
-          onError={() => setFailed(true)}
+          onLoad={onLoad}
+          onError={onError}
           className={`w-full transition-opacity duration-500 ease-out ${
             ratio ? "absolute inset-0 h-full object-cover" : "block h-auto"
           } ${loaded ? "opacity-100" : "opacity-0"}`}

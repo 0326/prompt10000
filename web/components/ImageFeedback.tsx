@@ -1,4 +1,33 @@
+import { useCallback, useState } from 'react';
 import { useAsset } from '../asset.js';
+
+const MAX_AUTO_RETRIES = 2;
+
+/**
+ * 图片加载失败时自动重取（带 retry 参数绕过缓存的兜底 HTML），
+ * 仍失败则交给调用方渲染手动重试。
+ */
+export function useRetryableImage(src: string) {
+  const asset = useAsset();
+  const [attempt, setAttempt] = useState(0);
+  const [status, setStatus] = useState<'loading' | 'loaded' | 'error'>('loading');
+  const url = asset(src);
+  const current = attempt === 0 ? url : `${url}${url.includes('?') ? '&' : '?'}retry=${attempt}`;
+  const onLoad = useCallback(() => setStatus('loaded'), []);
+  const onError = useCallback(() => {
+    if (attempt >= MAX_AUTO_RETRIES) {
+      setStatus('error');
+      return;
+    }
+    setStatus('loading');
+    window.setTimeout(() => setAttempt((value) => value + 1), 300);
+  }, [attempt]);
+  const retry = useCallback(() => {
+    setStatus('loading');
+    setAttempt((value) => value + 1);
+  }, []);
+  return { src: current, status, onLoad, onError, retry };
+}
 
 export function BrandMark({ loading = false }: { loading?: boolean }) {
   const asset = useAsset();
