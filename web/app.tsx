@@ -5,7 +5,7 @@ import { AssetBaseContext } from './asset.js';
 import { MoodboardPage } from './pages/MoodboardPage.js';
 import { InspirationPage } from './pages/InspirationPage.js';
 import { PromptWorkbenchPage } from './pages/PromptWorkbenchPage.js';
-import { StyleGalleryPage } from './pages/StyleGalleryPage.js';
+import { StyleGalleryPage, useGalleryFilters } from './pages/StyleGalleryPage.js';
 import { WorkflowChainsPage } from './pages/WorkflowChainsPage.js';
 import { AdminPage } from './pages/AdminPage.js';
 import { ManualPage } from './pages/ManualPage.js';
@@ -114,6 +114,7 @@ export function App({
   onCopyToTrae,
   onReadAnalyticsDashboard,
 }: AppProps) {
+  const galleryFilters = useGalleryFilters();
   const [searchQuery, setSearchQuery] = useState('');
   const [modelFamily, setModelFamily] = useState<ModelKey | undefined>();
   const [modelVersions, setModelVersions] = useState<Partial<Record<ModelKey, string>>>({});
@@ -181,6 +182,7 @@ export function App({
               path="/"
               element={
                 <StyleGalleryPage
+                  filters={galleryFilters}
                   searchQuery={searchQuery}
                   selection={selection}
                   canSendToTrae={canSendToTrae}
@@ -229,6 +231,7 @@ export function App({
               path="*"
               element={
                 <StyleGalleryPage
+                  filters={galleryFilters}
                   searchQuery={searchQuery}
                   selection={selection}
                   canSendToTrae={canSendToTrae}

@@ -44,7 +44,22 @@ import {
 } from "../components/StyleCompareModal.js";
 import { trackAnalytics } from "../analytics.js";
 
+export function useGalleryFilters() {
+  const [selectedCategory, setSelectedCategory] = useState<
+    StyleCategoryId | "all"
+  >("all");
+  const [selectedSubCategory, setSelectedSubCategory] = useState("all");
+  const [sortMode, setSortMode] = useState<StyleSortMode>("time");
+  const [subjectFilter, setSubjectFilter] =
+    useState<SubjectFilterId>(SUBJECT_FILTER_ALL);
+  return {
+    selectedCategory, setSelectedCategory, selectedSubCategory, setSelectedSubCategory,
+    sortMode, setSortMode, subjectFilter, setSubjectFilter,
+  };
+}
+
 interface StyleGalleryPageProps {
+  filters: ReturnType<typeof useGalleryFilters>;
   searchQuery: string;
   selection: ImageModelSelection;
   canSendToTrae: boolean;
@@ -62,6 +77,7 @@ const CATEGORY_SHORT_LABELS: Record<string, string> = {
 };
 
 export function StyleGalleryPage({
+  filters,
   searchQuery,
   selection,
   canSendToTrae,
@@ -84,13 +100,10 @@ export function StyleGalleryPage({
   function handleOpenStudio() {
     rememberScroll("/");
   }
-  const [selectedCategory, setSelectedCategory] = useState<
-    StyleCategoryId | "all"
-  >("all");
-  const [selectedSubCategory, setSelectedSubCategory] = useState("all");
-  const [sortMode, setSortMode] = useState<StyleSortMode>("time");
-  const [subjectFilter, setSubjectFilter] =
-    useState<SubjectFilterId>(SUBJECT_FILTER_ALL);
+  const {
+    selectedCategory, setSelectedCategory, selectedSubCategory, setSelectedSubCategory,
+    sortMode, setSortMode, subjectFilter, setSubjectFilter,
+  } = filters;
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [compareMode, setCompareMode] = useState<StyleCompareMode | null>(null);
   const [sendState, setSendState] = useState<{
@@ -577,19 +590,18 @@ export function StyleGalleryPage({
                       : "ring-1 ring-black/[0.06]"
                   }`}
                 >
+                  <StylePreview
+                    key={`${cardSubjectId}-${selection.family.model}`}
+                    style={previewFor(item, cardSubjectId)}
+                    variant="gallery"
+                  />
                   <Link
                     to={studioPath}
                     state={{ from: "/" }}
                     onClick={handleOpenStudio}
                     aria-label={`进入 ${displayTitle} 创作台`}
-                    className="block h-full w-full"
-                  >
-                    <StylePreview
-                      key={`${cardSubjectId}-${selection.family.model}`}
-                      style={previewFor(item, cardSubjectId)}
-                      variant="gallery"
-                    />
-                  </Link>
+                    className="absolute inset-0"
+                  />
 
                   {/* 常驻信息：分类 · 小类 · 比例 */}
                   <div className="pointer-events-none absolute left-2.5 top-2.5 z-10 flex h-6 max-w-[calc(100%-5.25rem)] items-center">

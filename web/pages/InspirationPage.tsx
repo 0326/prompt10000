@@ -1,3 +1,4 @@
+import { BrandMark, ImageFailure } from "../components/ImageFeedback.js";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Icon } from "../icons.js";
@@ -38,29 +39,24 @@ function useColumnCount(): number {
   return count;
 }
 
-function CardSkeleton() {
-  const asset = useAsset();
-  return (
-    <span
-      aria-hidden="true"
-      className="absolute inset-0 flex items-center justify-center bg-light-surface-container-low"
-    >
-      <span className="absolute inset-0 animate-pulse bg-gradient-to-br from-black/[0.03] via-black/[0.06] to-black/[0.03]" />
-      <img
-        src={asset("/assets/icons/brand-loading.svg")}
-        alt=""
-        aria-hidden="true"
-        className="brand-loading-mark relative h-10 w-10 object-contain sm:h-12 sm:w-12"
-      />
-    </span>
-  );
-}
-
 function FeedCard({ item, onOpen }: { item: FeedItem; onOpen: () => void }) {
   const asset = useAsset();
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
   const ratio = getImageRatio(item.image);
+  if (failed) {
+    return (
+      <div
+        className="relative overflow-hidden rounded-lg border border-light-outline-variant"
+        style={{ aspectRatio: ratio ? ratio.width / ratio.height : FALLBACK_RATIO }}
+      >
+        <ImageFailure onRetry={() => setFailed(false)} />
+        <span className="absolute left-2 top-2 rounded-full bg-black/45 px-2 py-0.5 font-label type-caption text-white">
+          {item.style.subCategory}
+        </span>
+      </div>
+    );
+  }
 
   return (
     <Link
@@ -77,38 +73,28 @@ function FeedCard({ item, onOpen }: { item: FeedItem; onOpen: () => void }) {
             : undefined
         }
       >
-        {!loaded &&
-          !failed &&
-          (ratio ? (
-            <CardSkeleton />
-          ) : (
-            <div className="relative aspect-[3/4] w-full">
-              <CardSkeleton />
-            </div>
-          ))}
-        {failed ? (
-          <div className="flex aspect-[3/4] w-full items-center justify-center bg-light-surface-container-low px-3 text-center font-label type-caption text-light-on-surface-variant">
-            {item.style.subCategory}
+        {!loaded && (
+          <div className={`flex items-center justify-center ${ratio ? "absolute inset-0" : "aspect-[3/4]"}`}>
+            <BrandMark loading />
           </div>
-        ) : (
-          <img
-            src={asset(item.image)}
-            alt={`${item.style.subCategory}，${item.subject === "trae" ? "TRAE宝" : "SEED娘"}样例`}
-            loading="lazy"
-            decoding="async"
-            onLoad={() => setLoaded(true)}
-            onError={() => setFailed(true)}
-            className={`w-full transition-opacity duration-500 ease-out ${
-              ratio ? "absolute inset-0 h-full object-cover" : "block h-auto"
-            } ${loaded ? "opacity-100" : "opacity-0"}`}
-          />
         )}
+        <img
+          src={asset(item.image)}
+          alt={`${item.style.subCategory}，${item.subject === "trae" ? "TRAE宝" : "SEED娘"}样例`}
+          loading="lazy"
+          decoding="async"
+          onLoad={() => setLoaded(true)}
+          onError={() => setFailed(true)}
+          className={`w-full transition-opacity duration-500 ease-out ${
+            ratio ? "absolute inset-0 h-full object-cover" : "block h-auto"
+          } ${loaded ? "opacity-100" : "opacity-0"}`}
+        />
         <span className="absolute left-2 top-2 rounded-full bg-black/45 px-2 py-0.5 font-label type-caption leading-tight text-white backdrop-blur-sm">
           {item.style.subCategory}
         </span>
         <div
           className={`pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent px-3 pb-2.5 pt-8 transition-opacity duration-500 ${
-            loaded && !failed ? "opacity-100" : "opacity-0"
+            loaded ? "opacity-100" : "opacity-0"
           }`}
         >
           <p className="line-clamp-2 font-title text-title-md leading-snug text-white">
@@ -277,7 +263,7 @@ export function InspirationPage({ onReadPage, onSelectModel }: {
             className="flex min-w-0 flex-1 flex-col gap-3 md:gap-4"
           >
             {column.map((item) => (
-              <FeedCard key={item.key} item={item} onOpen={() => handleOpenStyle(item)} />
+              <FeedCard key={`${item.key}:${item.image}`} item={item} onOpen={() => handleOpenStyle(item)} />
             ))}
           </div>
         ))}

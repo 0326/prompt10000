@@ -1,3 +1,4 @@
+import { BrandMark, ImageFailure } from './ImageFeedback.js';
 import { useState } from 'react';
 import { useAsset } from '../asset.js';
 import type { StyleItem } from '../../shared/types.js';
@@ -13,18 +14,6 @@ interface StylePreviewProps {
   className?: string;
 }
 
-function BrandMark({ loading = false }: { loading?: boolean }) {
-  const asset = useAsset();
-  return (
-    <img
-      src={asset('/assets/icons/brand-loading.svg')}
-      alt=""
-      aria-hidden="true"
-      className={`h-20 w-20 object-contain sm:h-24 sm:w-24 ${loading ? 'brand-loading-mark' : 'opacity-75'}`}
-    />
-  );
-}
-
 function BrandPending({ label, overlay = false }: { label: string; overlay?: boolean }) {
   return (
     <div
@@ -38,7 +27,12 @@ function BrandPending({ label, overlay = false }: { label: string; overlay?: boo
   );
 }
 
-export function StylePreview({
+export function StylePreview(props: StylePreviewProps) {
+  const image = props.mode === 'case' ? props.style.caseImage : props.style.ipImage;
+  return <PreviewContent key={image} {...props} />;
+}
+
+function PreviewContent({
   style,
   mode = 'ip',
   variant = 'default',
@@ -47,11 +41,19 @@ export function StylePreview({
   const asset = useAsset();
   const [status, setStatus] = useState<'loading' | 'loaded' | 'error'>('loading');
   const image = mode === 'case' ? style.caseImage : style.ipImage;
-  const pendingLabel = mode === 'case' ? '案例待补' : '待实测';
+  const pendingLabel = mode === 'case' ? '案例待补' : '暂无样图';
   const isWorkbench = variant === 'workbench';
   const frameSize = isWorkbench ? 'min-h-[320px]' : 'h-full';
 
-  if (image && status !== 'error') {
+  if (image && status === 'error') {
+    return (
+      <div className={`relative ${frameSize} w-full overflow-hidden ${className}`}>
+        <ImageFailure onRetry={() => setStatus('loading')} />
+      </div>
+    );
+  }
+
+  if (image) {
     return (
       <div className={`relative ${frameSize} w-full overflow-hidden bg-light-surface-container-low ${className}`}>
         {status === 'loading' && <BrandPending label="样图加载中" overlay />}
